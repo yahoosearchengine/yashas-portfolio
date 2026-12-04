@@ -279,7 +279,7 @@ window.PROJECTS = [
     tools: 'Premiere Pro, After Effects',
     cover: 'video:sightline',
     hero: 'video:sightline',
-    video: 'assets/video/sightline-loop.mp4',
+    video: 'assets/video/sightline-float.mp4',
     poster: 'assets/video/sightline-poster.webp',
     intro: [
       'The campus starts as a blur: hallways are tunnels, buildings are backdrop. Then a nameless package arrives with a pair of glasses, and walls start explaining the loads they bear, stairs read like sentences, thresholds say enter and stay.',
