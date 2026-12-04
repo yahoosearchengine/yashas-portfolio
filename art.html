@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var h=document.documentElement;try{var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm)return;if(sessionStorage.getItem('fan')==='1'){h.classList.add('is-covered');var l=sessionStorage.getItem('fanLabel');if(l)h.setAttribute('data-fan-label',l);}else if(h.dataset.intro&&!sessionStorage.getItem('seen'))h.classList.add('is-intro');}catch(e){}})();</script>
+<style>html.is-covered{background:#16171a}html.is-covered body{background:transparent}html.is-covered body>:not(.fan){visibility:hidden}html.is-intro{background:#0E0F10}html.is-covered::before{content:"";position:fixed;inset:0;z-index:94;background:linear-gradient(to bottom,rgba(15,16,18,0) 10%,rgba(15,16,18,.55)),conic-gradient(from -90deg at 50% 100%,#22252b 0deg 11deg,#101114 20deg,#1d1f24 20deg 31deg,#101114 40deg,#22252b 40deg 51deg,#101114 60deg,#1d1f24 60deg 71deg,#101114 80deg,#22252b 80deg 91deg,#101114 100deg,#1d1f24 100deg 111deg,#101114 120deg,#22252b 120deg 131deg,#101114 140deg,#1d1f24 140deg 151deg,#101114 160deg,#22252b 160deg 171deg,#101114 180deg,#1d1f24 180deg 360deg)}html.is-covered::after{content:attr(data-fan-label);position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:94;text-align:center;color:#E4E5E0;font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:clamp(44px,7vw,120px);line-height:.9}</style>
+<link rel="preload" href="assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-tight-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231C1E21'/%3E%3Cpath d='M16 30 L2 30 L16 6 Z M16 30 L30 30 L16 6 Z' fill='none' stroke='%23E4E5E0' stroke-width='1.5'/%3E%3Cpath d='M16 30 L9 18 M16 30 L23 18' stroke='%238E1B2E' stroke-width='1.5'/%3E%3C/svg%3E">
+<title>Art — Yashas Mehta</title>
+<meta name="description" content="Drawings, paintings and sculpture by Yashas Mehta: hyperrealist portraits, paper and dowel work, oil pastel and ink.">
+</head>
+<body data-page="art" class="art-page">
+<main>
+  <div class="depth" id="depth" data-cursor="Drag" aria-label="Artwork in depth. Scroll to fly through.">
+    <div class="dworld" id="dworld"></div>
+  </div>
+  <div class="canvas" id="canvas" data-cursor="Drag" aria-label="Artwork wall. Drag to explore.">
+    <div class="plane" id="plane"></div>
+  </div>
+  <div class="lights-layer" aria-hidden="true"></div>
+  <div class="minimap" aria-hidden="true"><i></i></div>
+  <div class="art-title"><h1>Art</h1><p class="num" id="dDepth"></p></div>
+  <div class="art-filters" role="group" aria-label="Filter by medium">
+    <button type="button" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" data-filter="graphite" aria-pressed="false">Graphite and ink</button>
+    <button type="button" data-filter="colour" aria-pressed="false">Colour</button>
+    <button type="button" data-filter="sculpture" aria-pressed="false">Sculpture</button>
+    <button type="button" data-filter="digital" aria-pressed="false">Digital</button>
+  </div>
+  <div class="art-tools">
+    <span class="hint" id="hint"></span>
+    <button type="button" id="lights" aria-pressed="false">Lights off</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" data-mode-btn="depth" aria-pressed="true">Depth</button>
+    <button type="button" data-mode-btn="wall" aria-pressed="false">Wall</button>
+    <button type="button" data-mode-btn="list" aria-pressed="false">List</button>
+  </div>
+  <div class="art-list" id="list"></div>
+</main>
+</main>
+
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="pics" id="dPics"></div>
+  <div class="info">
+    <h2 id="dTitle"></h2>
+    <dl id="dMeta"></dl>
+    <p id="dText"></p>
+    <p class="hint-z">Hover over the image to look closer.</p>
+    <div class="nav">
+      <button type="button" id="dPrev">Previous</button>
+      <button type="button" id="dNext">Next</button>
+      <button type="button" id="dClose">Close (Esc)</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/meta.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/art.js"></script>
+<script src="assets/js/fx.js"></script>
+</body>
+</html>

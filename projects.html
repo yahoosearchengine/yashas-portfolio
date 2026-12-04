@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var h=document.documentElement;try{var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm)return;if(sessionStorage.getItem('fan')==='1'){h.classList.add('is-covered');var l=sessionStorage.getItem('fanLabel');if(l)h.setAttribute('data-fan-label',l);}else if(h.dataset.intro&&!sessionStorage.getItem('seen'))h.classList.add('is-intro');}catch(e){}})();</script>
+<style>html.is-covered{background:#16171a}html.is-covered body{background:transparent}html.is-covered body>:not(.fan){visibility:hidden}html.is-intro{background:#0E0F10}html.is-covered::before{content:"";position:fixed;inset:0;z-index:94;background:linear-gradient(to bottom,rgba(15,16,18,0) 10%,rgba(15,16,18,.55)),conic-gradient(from -90deg at 50% 100%,#22252b 0deg 11deg,#101114 20deg,#1d1f24 20deg 31deg,#101114 40deg,#22252b 40deg 51deg,#101114 60deg,#1d1f24 60deg 71deg,#101114 80deg,#22252b 80deg 91deg,#101114 100deg,#1d1f24 100deg 111deg,#101114 120deg,#22252b 120deg 131deg,#101114 140deg,#1d1f24 140deg 151deg,#101114 160deg,#22252b 160deg 171deg,#101114 180deg,#1d1f24 180deg 360deg)}html.is-covered::after{content:attr(data-fan-label);position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:94;text-align:center;color:#E4E5E0;font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:clamp(44px,7vw,120px);line-height:.9}</style>
+<link rel="preload" href="assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-tight-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231C1E21'/%3E%3Cpath d='M16 30 L2 30 L16 6 Z M16 30 L30 30 L16 6 Z' fill='none' stroke='%23E4E5E0' stroke-width='1.5'/%3E%3Cpath d='M16 30 L9 18 M16 30 L23 18' stroke='%238E1B2E' stroke-width='1.5'/%3E%3C/svg%3E">
+<title>Projects — Yashas Mehta</title>
+<meta name="description" content="Studio projects, drawings and film by Yashas Mehta, Carleton University architecture.">
+</head>
+<body data-page="projects" class="dark-page">
+<main>
+  <section class="fanview" id="fanview" aria-label="Projects as a fan. Scroll to turn it.">
+    <div class="fan-stage">
+      <div class="fan-blades" id="blades"></div>
+      <div class="fan-hud">
+        <div class="fan-title" aria-live="polite"><span class="fan-sheet num" id="fSheet"></span><h1 id="fTitle"></h1></div>
+        <div class="fan-meta"><p id="fShort"></p><p class="dim" id="fCourse"></p><a class="btn" id="fOpen" href="#" data-link>Open project <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a></div>
+        <div class="fan-index num" id="fIndex"></div>
+      </div>
+      <p class="fan-hint">Scroll or drag to turn the fan. Click a blade to open it</p>
+      <a class="fan-down" href="#listview" data-skip>All projects below</a>
+    </div>
+  </section>
+  <section class="listview" id="listview">
+    <div class="page-head">
+      <h2><span class="line">All projects</span></h2>
+      <div class="ph-meta">
+        <p>Ten projects, newest first. Sheet numbers follow the course: U for urbanism, S for studio, D for drawing, M for media.</p>
+        <p class="num" id="count"></p>
+      </div>
+    </div>
+    <div class="set-wrap"><ol class="set" id="set"></ol></div>
+  </section>
+</main>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/meta.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/projects.js"></script>
+<script src="assets/js/fx.js"></script>
+</body>
+</html>
