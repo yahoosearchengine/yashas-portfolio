@@ -23,7 +23,7 @@
     ['solidvoid/face-4', 'Solid / Void', '2026'],
     ['drawing/gallery', 'Drawing and Media', '2025'],
     ['hurdman/dusk-close', 'Hurdman North', '2026'],
-    ['hurdman/night-aerial', 'Hurdman North', '2026'],
+    ['hurdman/night-aerial-v2', 'Hurdman North', '2026'],
   ];
 
   Y.runIntro = (done) => {
