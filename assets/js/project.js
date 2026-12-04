@@ -5,7 +5,8 @@
   const P = PROJECTS[i];
   const next = PROJECTS[(i + 1) % PROJECTS.length];
   document.title = `${P.title} — Yashas Mehta`;
-  addEventListener('hashchange', () => location.reload());
+  // going project to project only changes the hash: jump to the top first so the reload doesn't keep the old scroll position
+  addEventListener('hashchange', () => { if (Y.lenis) Y.lenis.scrollTo(0, { immediate: true, force: true }); scrollTo(0, 0); location.reload(); });
   const meta = (k) => window.META && META[k];
   let fig = 0;
   const n = () => `Fig. ${String(++fig).padStart(2, '0')}`;
@@ -166,7 +167,10 @@
     io.observe(v);
   });
 
+  const toTop = () => { if (Y.lenis) Y.lenis.scrollTo(0, { immediate: true, force: true }); scrollTo(0, 0); };
+  toTop(); requestAnimationFrame(toTop);
   Y.ready((d) => {
+    toTop();
     const lines = Y.splitLines($('.p-hero h1'));
     if (RM) return;
     gsap.from(lines, { yPercent: 105, duration: 1.25, ease: 'power4.out', stagger: 0.08, delay: d + 0.2 });
