@@ -805,3 +805,5 @@ html.is-busy .ambient i, html.is-opening .ambient i { animation-play-state: paus
 .fan-meta { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(20,22,25,.72); }
 .hello .ph img, .ab-hero .ph img { object-position: 50% 30%; }
 .p-hero .shade { background: linear-gradient(to top, rgba(10,11,12,.86), rgba(10,11,12,.5) 45%, rgba(10,11,12,.08) 78%); }
+
+.ab-links { display: flex; flex-wrap: wrap; gap: 12px; }

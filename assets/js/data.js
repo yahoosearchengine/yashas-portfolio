@@ -7,7 +7,7 @@ window.SITE = {
   name: 'Yashas Mehta',
   email: 'yashas.mehta@gmail.com',
   instagram: '', // add your handle, e.g. 'https://instagram.com/yourname'
-  linkedin: '',  // add your profile URL
+  linkedin: 'https://www.linkedin.com/in/yashas-mehta1/',
   school: 'Azrieli School of Architecture & Urbanism, Carleton University',
   city: 'Ottawa',
 };
