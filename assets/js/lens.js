@@ -46,9 +46,9 @@
         // the lens always shows the light you don't have
         vec3 lens = mix(night, day, clamp(uDark*1.2,0.,1.));
         vec3 col = mix(amb, lens, k);
-        // glowing blue-violet rim, drifting between the two hues
-        vec3 glow = mix(vec3(.28, .42, 1.), vec3(.74, .34, 1.), clamp(g + sin(uTime*.7)*.25, 0., 1.));
-        col += glow * (edge * .95 + halo * .32);
+        // soft white rim
+        vec3 glow = vec3(1., .99, .97);
+        col += glow * (edge * .8 + halo * .26);
         // reveal: the scene starts as a dim monochrome model and develops into the render,
         // nearest ground first, with a soft front and a single faint hairline of light
         float front = (1. - uv.y) * 1.05 - H * .12;
