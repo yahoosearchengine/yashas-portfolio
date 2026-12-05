@@ -61,7 +61,10 @@
 
     // images: small versions for the cuts, the full one for the landing frame
     const imgs = FRAMES.map(([k], i) => { const im = new Image(); im.decoding = 'async'; im.src = IMG(k, i > 0 && i < N - 1); return im; });
-    const need = Promise.all(imgs.map((im) => im.decode().catch(() => {})));
+    // a 4x AI-upscaled crop around Aletheia's eye, so the dive stays crisp (tones matched to the drawing)
+    const EYE = { x: 552, y: 226, w: 448, h: 320, k: 4 };
+    const eyeHD = new Image(); eyeHD.decoding = 'async'; eyeHD.src = 'assets/img/art/aletheia-eye.webp';
+    const need = Promise.all([...imgs, eyeHD].map((im) => im.decode().catch(() => {})));
     const timeout = new Promise((r) => setTimeout(r, 2500));
 
     // ---- canvas ----
@@ -81,7 +84,14 @@
       if (im._dz > 1) { // dive: zoom about the focus point, sampled straight from the full-size drawing
         const px = fx * im.naturalWidth, py = fy * im.naturalHeight, z = im._dz;
         sx = px - (px - sx) / z; sy = py - (py - sy) / z;
-        const k = s * z; ctx.drawImage(im, sx + x / k, sy + y / k, w / k, h / k, x, y + dy, w, h); return;
+        const k = s * z, rx = sx + x / k, ry = sy + y / k, rw = w / k, rh = h / k;
+        // inside the upscaled crop: sample the sharper version, same coordinates times four
+        const kx = im.naturalWidth / 1457;
+        const ex = EYE.x * kx, ey = EYE.y * kx, ew = EYE.w * kx, eh = EYE.h * kx, ek = EYE.k / kx;
+        if (eyeHD.naturalWidth && rx >= ex && ry >= ey && rx + rw <= ex + ew && ry + rh <= ey + eh) {
+          ctx.drawImage(eyeHD, (rx - ex) * ek, (ry - ey) * ek, rw * ek, rh * ek, x, y + dy, w, h); return;
+        }
+        ctx.drawImage(im, rx, ry, rw, rh, x, y + dy, w, h); return;
       }
       // source rect for this slice
       ctx.drawImage(im, sx + x / s, sy + y / s, w / s, h / s, x, y + dy, w, h);
