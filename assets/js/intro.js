@@ -6,10 +6,10 @@
 
   // frames, in cut order. The last one is the hero image underneath.
   const FRAMES = [
+    ['art/aletheia', 'Aletheia', '2024'],
     ['solidvoid/face-1', 'Solid / Void', '2026'],
     ['hill/hero', 'Journey Down a Hill', '2025'],
     ['hurdman/night-close-v2', 'Hurdman North', '2026'],
-    ['art/aletheia', 'Aletheia', '2024'],
     ['village/site-6', 'An Urban Village', '2026'],
     ['drawing/perspective', 'Drawing and Media', '2025'],
     ['art/strix', 'STRIX', '2025'],
@@ -60,7 +60,7 @@
     $('.i-clock', el).textContent = new Intl.DateTimeFormat('en-CA', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'America/Toronto' }).format(new Date());
 
     // images: small versions for the cuts, the full one for the landing frame
-    const imgs = FRAMES.map(([k], i) => { const im = new Image(); im.decoding = 'async'; im.src = IMG(k, i < N - 1); return im; });
+    const imgs = FRAMES.map(([k], i) => { const im = new Image(); im.decoding = 'async'; im.src = IMG(k, i > 0 && i < N - 1); return im; });
     const need = Promise.all(imgs.map((im) => im.decode().catch(() => {})));
     const timeout = new Promise((r) => setTimeout(r, 2500));
 
@@ -73,8 +73,11 @@
     };
     const cover = (im, x, y, w, h, dy = 0) => {
       if (!im || !im.naturalWidth) return;
-      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
-      const sw = W / s, sh = H / s, sx = (im.naturalWidth - sw) / 2, sy = (im.naturalHeight - sh) / 2;
+      const z = im._z || 1, fx = im._fx ?? 0.5, fy = im._fy ?? 0.5;
+      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z;
+      const sw = W / s, sh = H / s;
+      const sx = Math.min(Math.max(fx * im.naturalWidth - sw / 2, 0), im.naturalWidth - sw);
+      const sy = Math.min(Math.max(fy * im.naturalHeight - sh / 2, 0), im.naturalHeight - sh);
       // source rect for this slice
       ctx.drawImage(im, sx + x / s, sy + y / s, w / s, h / s, x, y + dy, w, h);
     };
@@ -137,8 +140,10 @@
 
     // 2. first frame rises in as slices, then the cuts speed up into hard cuts and ease off again
     let t = 0.95;
-    cutTo(0, t, 1.0, 0.1);
-    t += 1.15;
+    const hero0 = imgs[0]; hero0._fx = 0.53; hero0._fy = 0.36; hero0._z = 1.0001;
+    cutTo(0, t, 1.1, 0.1);
+    tl.to(hero0, { _z: 1.22, duration: 3.2, ease: 'power2.inOut', onUpdate: () => { if (S.next === hero0 || S.prev === hero0) draw(); } }, t + 0.2);
+    t += 2.6;
     for (let k = 1; k < N - 1; k++) {
       const u = (k - 1) / (N - 3);                              // 0..1 across the ramp
       const gap = 0.06 + 0.42 * Math.pow(1 - Math.sin(Math.PI * Math.min(1, u * 1.15)), 2.4);
