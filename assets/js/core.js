@@ -20,6 +20,7 @@
   head.innerHTML = `
     <a class="mark" href="index.html" data-link>Yashas Mehta<small>Architecture, Carleton</small></a>
     <nav aria-label="Main">
+      <a href="index.html" data-link ${page === 'home' ? 'aria-current="page"' : ''}>Home</a>
       <a href="projects.html" data-link ${page === 'projects' || page === 'project' ? 'aria-current="page"' : ''}>Projects</a>
       <a href="art.html" data-link ${page === 'art' ? 'aria-current="page"' : ''}>Art</a>
       <a href="about.html" data-link ${page === 'about' ? 'aria-current="page"' : ''}>About</a>
@@ -71,6 +72,40 @@
       </div>`;
     document.body.append(foot);
   }
+  /* ---------- first-visit guide ----------
+     A small card that explains how a page works. Shown once per browser, gone as soon as the visitor
+     does the thing it describes, presses Esc, or clicks "Got it". */
+  const ICON = {
+    scroll: '<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3"/></svg>',
+    drag: '<svg viewBox="0 0 24 24"><path d="M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/></svg>',
+    click: '<svg viewBox="0 0 24 24"><path d="M8 4l10 8-5 1 3 6-2 1-3-6-3 4z"/></svg>',
+    list: '<svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+    views: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7"/><rect x="14" y="4" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',
+  };
+  const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return '1'; } }, set: (k) => { try { localStorage.setItem(k, '1'); } catch (e) {} } };
+  Y.coach = ({ key, title, steps, action, delay = 0.6 }) => {
+    if (ls.get('guide:' + key)) return { hide() {} };
+    const el = document.createElement('div');
+    el.className = 'coach'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', title);
+    el.innerHTML = `<p class="c-t">${esc(title)}</p><ul>${steps.map(([i, t]) => `<li>${ICON[i] || ''}<span>${esc(t)}</span></li>`).join('')}</ul>
+      <div class="c-a">${action ? `<button type="button" class="c-x2">${esc(action.label)}</button>` : ''}<button type="button" class="c-ok">Got it</button></div>`;
+    let gone = false, shown = false;
+    const hide = () => {
+      if (gone) return; gone = true; ls.set('guide:' + key);
+      if (!shown) { el.remove(); return; }
+      gsap.to(el, { opacity: 0, y: 14, duration: 0.35, ease: 'power2.in', onComplete: () => el.remove() });
+    };
+    $('.c-ok', el).addEventListener('click', hide);
+    if (action) $('.c-x2', el).addEventListener('click', () => { hide(); action.run(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+    Y.ready((d) => setTimeout(() => {
+      if (gone) return;
+      document.body.append(el); shown = true;
+      gsap.fromTo(el, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' });
+    }, (d + delay) * 1000));
+    return { hide };
+  };
+
   const grain = document.createElement('div'); grain.className = 'grain'; document.body.append(grain);
   const grid = document.createElement('div'); grid.className = 'grid-overlay'; document.body.append(grid);
   window.addEventListener('keydown', (e) => {

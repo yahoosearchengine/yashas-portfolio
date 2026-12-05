@@ -223,4 +223,14 @@
       gsap.to(o, { v: 1, duration: 1.1, ease: 'expo.out', delay: d + (d ? 0.25 : 0.1), onUpdate: () => { open = o.v; dirty = true; idle = 0; } });
     });
   }
+
+  /* first visit: explain the fan */
+  const guide = Y.coach({
+    key: 'projects', title: 'How to browse the projects',
+    steps: [['scroll', 'Scroll, or drag, to turn the fan through the projects'], ['click', 'Click a blade, or Open project, to see one in full'], ['list', 'Prefer a plain list? Every project is listed below the fan']],
+    action: { label: 'Show the list', run: () => { const l = document.getElementById('listview'); Y.lenis ? Y.lenis.scrollTo(l, { duration: 1.2 }) : l.scrollIntoView({ behavior: 'smooth' }); } },
+  });
+  let turned = 0;
+  addEventListener('wheel', () => { if (++turned > 6) guide.hide(); }, { passive: true });
+  stage.addEventListener('pointerdown', () => setTimeout(() => turned > 0 && guide.hide(), 600));
 })();

@@ -4,6 +4,7 @@
   const i = Math.max(0, PROJECTS.findIndex((p) => p.slug === slug));
   const P = PROJECTS[i];
   const next = PROJECTS[(i + 1) % PROJECTS.length];
+  const prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length];
   document.title = `${P.title} — Yashas Mehta`;
   // going project to project only changes the hash: jump to the top first so the reload doesn't keep the old scroll position
   addEventListener('hashchange', () => { if (Y.lenis) Y.lenis.scrollTo(0, { immediate: true, force: true }); scrollTo(0, 0); location.reload(); });
@@ -81,7 +82,13 @@
       <span class="k">Next sheet, ${esc(next.sheet)}</span>
       <span class="t">${esc(next.title)}</span>
       <img src="${next.cover.startsWith('video:') ? Y.POSTER(next, true) : IMG(next.cover, true)}" alt="" loading="lazy">
-    </a>`;
+    </a>
+    <nav class="pbar" aria-label="Project navigation">
+      <a href="projects.html" data-link class="pb-all"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M13 7H1M6 2L1 7l5 5"/></svg>All projects</a>
+      <span class="pb-pos num">${String(i + 1).padStart(2, '0')} / ${String(PROJECTS.length).padStart(2, '0')}</span>
+      <a href="project.html#${prev.slug}" data-link class="pb-arrow" aria-label="Previous project: ${esc(prev.title)}" title="${esc(prev.title)}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M13 7H1M6 2L1 7l5 5"/></svg></a>
+      <a href="project.html#${next.slug}" data-link class="pb-arrow" aria-label="Next project: ${esc(next.title)}" title="${esc(next.title)}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5"/></svg></a>
+    </nav>`;
 
   /* zoomable images */
   $$('.zoomable').forEach((b) => b.addEventListener('click', () => { if (!b.closest('.rail.moved')) Y.openLightbox(b.dataset.src, b.dataset.cap); }));
@@ -177,4 +184,11 @@
     gsap.from(['.p-hero .short', '.p-hero .back'], { opacity: 0, y: 12, duration: 1, delay: d + 0.6, ease: 'power3.out' });
     gsap.to('.p-hero .bg', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.p-hero', start: 'top top', end: 'bottom top', scrub: true } });
   });
+
+  /* the project bar shows once the hero has scrolled away */
+  const pbar = $('.pbar');
+  if (pbar) {
+    const onS = () => pbar.classList.toggle('on', scrollY > innerHeight * 0.6);
+    addEventListener('scroll', onS, { passive: true }); if (Y.lenis) Y.lenis.on('scroll', onS); onS();
+  }
 })();

@@ -846,3 +846,39 @@ html.is-busy .ambient i, html.is-opening .ambient i { animation-play-state: paus
 .hero .stack img { will-change: auto; }
 .hero h1, .hero .lede, .scene { will-change: transform; }
 .hs-card .meta { transition: transform .6s var(--ease); }
+
+/* ============ Wayfinding ============ */
+/* first-visit guide card */
+.coach { position: fixed; left: 50%; bottom: 28px; translate: -50% 0; z-index: 90; width: min(440px, calc(100vw - 32px)); padding: 20px 22px 16px;
+  border-radius: 20px; background: rgba(20,22,26,.94); color: #E4E5E0; border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 24px 70px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08); font-size: 14px; line-height: 1.4; }
+.coach .c-t { margin: 0 0 12px; font-weight: 500; font-size: 15px; }
+.coach ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.coach li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; color: rgba(228,229,224,.82); }
+.coach svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; color: #E4E5E0; }
+.coach .c-a { display: flex; justify-content: flex-end; gap: 8px; }
+.coach button { font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 20px; cursor: pointer; border: 1px solid rgba(255,255,255,.22); background: transparent; color: inherit; }
+.coach .c-ok { background: #E4E5E0; color: #1C1E21; border-color: #E4E5E0; }
+.coach button:focus-visible { outline: 2px solid #E4E5E0; outline-offset: 2px; }
+
+/* project bar: back to the list, where you are, previous and next */
+.pbar { position: fixed; left: 50%; bottom: 22px; translate: -50% 0; z-index: 58; display: flex; align-items: center; gap: 4px; padding: 6px;
+  border-radius: 40px; background: rgba(20,22,26,.9); color: #E4E5E0; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 14px 40px rgba(0,0,0,.3);
+  font-size: 13px; opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .4s var(--ease), transform .5s var(--ease); }
+.pbar.on { opacity: 1; transform: none; pointer-events: auto; }
+.pbar a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 30px; color: inherit; text-decoration: none; transition: background .25s; }
+.pbar a:hover, .pbar a:focus-visible { background: rgba(255,255,255,.12); }
+.pbar .pb-arrow { padding: 8px 11px; }
+.pbar .pb-pos { padding: 0 10px; color: rgba(228,229,224,.6); border-left: 1px solid rgba(255,255,255,.14); border-right: 1px solid rgba(255,255,255,.14); }
+.pbar svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+html.is-busy .pbar { opacity: 0; }
+
+/* home: tell people the page continues */
+.hero .lede .cue { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); color: #E4E5E0; text-decoration: none; font-size: 13px; }
+.hero .lede .cue i { position: relative; width: 1px; height: 18px; background: rgba(228,229,224,.3); overflow: hidden; }
+.hero .lede .cue i::after { content: ''; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: #E4E5E0; animation: cue 1.8s cubic-bezier(.6,0,.4,1) infinite; }
+@keyframes cue { to { top: 100%; } }
+@media (prefers-reduced-motion: reduce) { .hero .lede .cue i::after { animation: none; top: 30%; } }
+
+/* projects: the hint under the fan reads as an instruction, not a footnote */
+.fan-hint { color: rgba(228,229,224,.75) !important; }

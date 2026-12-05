@@ -262,4 +262,12 @@
     if (mode === 'depth') { cam = -2600; camT = 500; }
     else gsap.from($$('.tile button', plane), { scale: 0, duration: 1.2, ease: 'expo.out', delay: d + 0.1, stagger: { each: 0.035, from: 'center' } });
   });
+
+  /* first visit: explain the space */
+  const guide = Y.coach({
+    key: 'art', title: 'How to look around',
+    steps: [['scroll', 'Scroll or drag to move through the work'], ['click', 'Click any piece to open it, with notes'], ['views', 'Depth, Wall and List, bottom right, change how it is laid out']],
+  });
+  let wheels = 0;
+  addEventListener('wheel', () => { if (++wheels > 8) guide.hide(); }, { passive: true });
 })();
