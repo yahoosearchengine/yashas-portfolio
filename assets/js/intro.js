@@ -76,8 +76,13 @@
       const fx = im._fx ?? 0.5, fy = im._fy ?? 0.5;
       const s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
       const sw = W / s, sh = H / s;
-      const sx = Math.min(Math.max(fx * im.naturalWidth - sw / 2, 0), im.naturalWidth - sw);
-      const sy = Math.min(Math.max(fy * im.naturalHeight - sh / 2, 0), im.naturalHeight - sh);
+      let sx = Math.min(Math.max(fx * im.naturalWidth - sw / 2, 0), im.naturalWidth - sw);
+      let sy = Math.min(Math.max(fy * im.naturalHeight - sh / 2, 0), im.naturalHeight - sh);
+      if (im._dz > 1) { // dive: zoom about the focus point, sampled straight from the full-size drawing
+        const px = fx * im.naturalWidth, py = fy * im.naturalHeight, z = im._dz;
+        sx = px - (px - sx) / z; sy = py - (py - sy) / z;
+        const k = s * z; ctx.drawImage(im, sx + x / k, sy + y / k, w / k, h / k, x, y + dy, w, h); return;
+      }
       // source rect for this slice
       ctx.drawImage(im, sx + x / s, sy + y / s, w / s, h / s, x, y + dy, w, h);
     };
@@ -85,10 +90,18 @@
     const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2); // expo.inOut
     const draw = () => {
       ctx.imageSmoothingQuality = 'high'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      if (S.iris) { // the next piece opens out of the pupil as a widening circle
+        cover(S.prev, 0, 0, W, H);
+        const e = 1 - Math.pow(1 - S.p, 3), R = e * Math.hypot(W, H) / 2;
+        ctx.save(); ctx.beginPath(); ctx.arc(W / 2, H / 2, Math.max(0.1, R), 0, Math.PI * 2); ctx.clip();
+        cover(S.next, 0, 0, W, H); ctx.restore();
+        if (S.p < 1) { ctx.strokeStyle = 'rgba(120,170,235,.9)'; ctx.lineWidth = Math.max(1, W / 500); ctx.beginPath(); ctx.arc(W / 2, H / 2, R, 0, Math.PI * 2); ctx.stroke(); }
+        return;
+      }
       const span = 1 + S.stag * (SLICES - 1);
       const moving = [];
       // once every slice has landed, draw the image whole so no seams show between slices
-      if (S.p * span - (SLICES - 1) * S.stag >= 1) { cover(S.next, 0, 0, W, H); return; }
+      if (S.p * span - (SLICES - 1) * S.stag >= 1) { cover(S.next, 0, 0, W, H); if (S.next && S.next._dark) { ctx.fillStyle = `rgba(0,0,0,${S.next._dark})`; ctx.fillRect(0, 0, W, H); } return; }
       for (let i = 0; i < SLICES; i++) {
         const x0 = Math.round(i * W / SLICES), x1 = Math.round((i + 1) * W / SLICES), sw = x1 - x0;
         const t = ease(Math.min(1, Math.max(0, S.p * span - i * S.stag)));
@@ -119,11 +132,11 @@
 
     // ---- timeline ----
     const tl = gsap.timeline({ paused: true });
-    const cutTo = (k, at, dur, stag, alt = false) => {
+    const cutTo = (k, at, dur, stag, alt = false, iris = false) => {
       tl.fromTo(S, { p: 0 }, {
         p: 1, duration: dur, ease: 'none', immediateRender: false,
         onStart: () => {
-          S.prev = k ? imgs[k - 1] : null; S.next = imgs[k]; S.stag = stag; S.alt = alt;
+          S.prev = iris ? null : k ? imgs[k - 1] : null; S.next = imgs[k]; S.stag = stag; S.alt = alt; S.iris = iris;
           caption(k);
           if (dur > 0.2) gsap.fromTo(roll, { yPercent: 100 }, { yPercent: 0, duration: 0.45, ease: 'expo.out' });
         },
@@ -144,16 +157,32 @@
 
     // 2. first frame rises in as slices, then the cuts speed up into hard cuts and ease off again
     let t = 0.95;
-    // opener: Aletheia, framed on the eye. A slow, even push-in done as a GPU transform (no resampling,
-    // so the graphite does not shimmer), then it eases back out as the first cut comes in.
-    const hero0 = imgs[0]; hero0._fx = 0.53; hero0._fy = 0.36;
-    gsap.set(cv, { transformOrigin: '53% 40%' });
+    // opener: Aletheia, framed on the eye. It holds with a slow push-in, then the camera dives into the
+    // pupil until the frame is black, and the rest of the work opens out of it. The zoom is a GPU transform,
+    // so the graphite stays sharp while it moves.
+    const hero0 = imgs[0], PUP = [0.5326, 0.3648];
+    hero0._fx = PUP[0]; hero0._fy = PUP[1];
+    const aimEye = () => { // where the pupil sits on the canvas, as a transform origin
+      if (!hero0.naturalWidth) return;
+      const sc = Math.max(W / hero0.naturalWidth, H / hero0.naturalHeight), sw = W / sc, sh = H / sc;
+      const sx = Math.min(Math.max(PUP[0] * hero0.naturalWidth - sw / 2, 0), hero0.naturalWidth - sw);
+      const sy = Math.min(Math.max(PUP[1] * hero0.naturalHeight - sh / 2, 0), hero0.naturalHeight - sh);
+      gsap.set(cv, { transformOrigin: `${((PUP[0] * hero0.naturalWidth - sx) / sw) * 100}% ${((PUP[1] * hero0.naturalHeight - sy) / sh) * 100}%` });
+    };
+    tl.call(aimEye, null, t);
     cutTo(0, t, 1.1, 0.1);
-    tl.fromTo(cv, { scale: 1 }, { scale: 1.05, duration: 2.6, ease: 'none' }, t)
-      .to(cv, { scale: 1, duration: 0.55, ease: 'power2.inOut' }, t + 2.6);
-    t += 2.6;
-    for (let k = 1; k < N - 1; k++) {
-      const u = (k - 1) / (N - 3);                              // 0..1 across the ramp
+    hero0._dz = 1; hero0._dark = 0;
+    tl.fromTo(cv, { scale: 1 }, { scale: 1.06, duration: 2.0, ease: 'sine.inOut' }, t + 0.2)
+      // hand the zoom from CSS to the canvas without a jump: same scale, same fixed point (the pupil)
+      .call(() => { hero0._dz = 1.06; gsap.set(cv, { scale: 1 }); draw(); }, null, t + 2.2)
+      .to(hero0, { _dz: 60, duration: 1.15, ease: 'expo.in', onUpdate: draw }, t + 2.2)
+      .to(hero0, { _dark: 1, duration: 0.45, ease: 'power1.in', onUpdate: draw }, t + 2.9);
+    t += 3.35;
+    // the first piece opens out of the pupil
+    cutTo(1, t, 0.75, 0, false, true);
+    t += 0.95;
+    for (let k = 2; k < N - 1; k++) {
+      const u = (k - 2) / (N - 4);                              // 0..1 across the ramp
       const gap = 0.06 + 0.42 * Math.pow(1 - Math.sin(Math.PI * Math.min(1, u * 1.15)), 2.4);
       const dur = Math.min(0.55, gap * 0.9);
       const stag = Math.max(0, Math.min(1, (dur - 0.09) / 0.3)) * 0.1;
