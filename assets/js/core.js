@@ -364,10 +364,13 @@
   vp.addEventListener('dblclick', fit);
 
   /* ---------- boot ---------- */
+  let introQ = null; // callbacks waiting for the opening sequence to hand over
   Y.ready = (fn) => {
     const html = document.documentElement;
+    if (introQ) { introQ.push(fn); return; }
     if (html.classList.contains('is-intro') && page === 'home') {
-      Y.runIntro(fn);
+      introQ = [fn];
+      Y.runIntro((d) => { const q = introQ; introQ = null; q.forEach((f) => f && f(d)); });
     } else if (html.classList.contains('is-covered')) {
       fanSetCovered();
       html.classList.remove('is-covered');
