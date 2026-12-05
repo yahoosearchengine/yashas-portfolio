@@ -25,7 +25,7 @@ window.PROJECTS = [
     team: 'Group project with a studio partner',
     tools: 'Rhino, Blender, Photoshop, Illustrator',
     status: 'In progress',
-    cover: 'hurdman/dusk-aerial',
+    cover: 'hurdman/dusk-aerial-v2',
     hero: 'hurdman/night-aerial-v2',
     intro: [
       'A new district on the bend of the Rideau River, tied to the Hurdman LRT station. Our parti is simple: no cars inside the site. People walk or cycle; only emergency vehicles come in.',
@@ -34,7 +34,7 @@ window.PROJECTS = [
     blocks: [
       { type: 'time', caption: 'Drag across the day. Same cameras, three lighting states rendered in Blender.',
         views: [
-          { label: 'From above the river', day: 'hurdman/day-aerial', dusk: 'hurdman/dusk-aerial', night: 'hurdman/night-aerial-v2' },
+          { label: 'From above the river', day: 'hurdman/day-aerial-v2', dusk: 'hurdman/dusk-aerial-v2', night: 'hurdman/night-aerial-v2' },
           { label: 'On the skyway deck', day: 'hurdman/day-deck', dusk: 'hurdman/dusk-deck', night: 'hurdman/night-deck' },
           { label: 'Over the terraced blocks', day: 'hurdman/day-close', dusk: 'hurdman/dusk-close', night: 'hurdman/night-close' },
         ] },
