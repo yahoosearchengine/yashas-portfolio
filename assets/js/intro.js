@@ -7,7 +7,6 @@
   // frames, in cut order. The last one is the hero image underneath.
   const FRAMES = [
     ['art/aletheia', 'Aletheia', '2024'],
-    ['solidvoid/face-1', 'Solid / Void', '2026'],
     ['hill/hero', 'Journey Down a Hill', '2025'],
     ['hurdman/night-close-v2', 'Hurdman North', '2026'],
     ['village/site-6', 'An Urban Village', '2026'],
@@ -16,7 +15,6 @@
     ['hill/model-1', 'Journey Down a Hill', '2025'],
     ['art/fortitude', 'Fortitude', '2023'],
     ['village/light-1', 'An Urban Village', '2026'],
-    ['solidvoid/face-4', 'Solid / Void', '2026'],
     ['art/penumbra', 'Penumbra', '2024'],
     ['hurdman/cluster-2-v2', 'Hurdman North', '2026'],
     ['planter/detail-2', 'Planter', '2025'],
