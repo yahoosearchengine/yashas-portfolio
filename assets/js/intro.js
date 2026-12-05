@@ -52,6 +52,7 @@
     html.classList.remove('is-intro');
 
     const win = $('.i-win', el), cv = $('canvas', win), ctx = cv.getContext('2d');
+    const off = document.createElement('canvas'), octx = off.getContext('2d');
     const marks = $$('.i-mk', el), prog = $('.i-prog i', el);
     const roll = $('.i-roll', el), capB = $('.i-roll b', el), capS = $('.i-roll > span', el), num = $('.i-n', el);
     const chL = $$('.i-l .ch > span', el), chR = $$('.i-r .ch > span', el);
@@ -83,19 +84,23 @@
         const px = fx * im.naturalWidth, py = fy * im.naturalHeight, bx = sx, by = sy;
         const kx = im.naturalWidth / 1457;
         const ex = EYE.x * kx, ey = EYE.y * kx, ew = EYE.w * kx, eh = EYE.h * kx, ek = EYE.k / kx;
-        const at = (z) => {
+        const at = (c, z, f) => { // draw the view at zoom z into context c, f = resolution factor
           const zx = px - (px - bx) / z, zy = py - (py - by) / z, k = s * z;
           const rx = zx + x / k, ry = zy + y / k, rw = w / k, rh = h / k;
           // inside the upscaled crop: sample the sharper version, same coordinates times four
-          if (eyeHD.naturalWidth && rx >= ex && ry >= ey && rx + rw <= ex + ew && ry + rh <= ey + eh) ctx.drawImage(eyeHD, (rx - ex) * ek, (ry - ey) * ek, rw * ek, rh * ek, x, y + dy, w, h);
-          else ctx.drawImage(im, rx, ry, rw, rh, x, y + dy, w, h);
+          if (eyeHD.naturalWidth && rx >= ex && ry >= ey && rx + rw <= ex + ew && ry + rh <= ey + eh) c.drawImage(eyeHD, (rx - ex) * ek, (ry - ey) * ek, rw * ek, rh * ek, x * f, (y + dy) * f, w * f, h * f);
+          else c.drawImage(im, rx, ry, rw, rh, x * f, (y + dy) * f, w * f, h * f);
         };
         const blur = im._blur || 0;
-        if (blur < 0.004) { at(im._dz); return; }
-        // radial motion blur: average a few copies trailing behind the zoom, spread by its speed
-        const n = 12;
-        for (let i = 0; i < n; i++) { ctx.globalAlpha = 1 / (i + 1); at(im._dz * Math.exp(-blur * i / (n - 1))); }
-        ctx.globalAlpha = 1; return;
+        if (blur < 0.01) { at(ctx, im._dz, 1); return; }
+        // radial motion blur: a few copies trailing behind the zoom, averaged on a quarter-size buffer
+        // (the blur hides the lower resolution and it costs a fraction of the work)
+        const f = 0.5, ow = Math.ceil(W * f), oh = Math.ceil(H * f);
+        if (off.width !== ow || off.height !== oh) { off.width = ow; off.height = oh; }
+        const n = 6;
+        for (let i = 0; i < n; i++) { octx.globalAlpha = 1 / (i + 1); at(octx, im._dz * Math.exp(-blur * i / (n - 1)), f); }
+        octx.globalAlpha = 1;
+        ctx.drawImage(off, 0, 0, ow, oh, x, y + dy, w, h); return;
       }
       // source rect for this slice
       ctx.drawImage(im, sx + x / s, sy + y / s, w / s, h / s, x, y + dy, w, h);
@@ -185,6 +190,8 @@
     };
     tl.call(aimEye, null, t);
     cutTo(0, t, 1.1, 0.1);
+    let dirty = false; const req = () => { dirty = true; };
+    gsap.ticker.add(() => { if (dirty) { dirty = false; draw(); } });
     hero0._dz = 1; hero0._dark = 0; hero0._blur = 0; let lastZ = 1.06, lastT = performance.now();
     tl.fromTo(cv, { scale: 1 }, { scale: 1.06, duration: 2.0, ease: 'sine.inOut' }, t + 0.2)
       // hand the zoom from CSS to the canvas without a jump: same scale, same fixed point (the pupil)
@@ -192,8 +199,8 @@
       .to(hero0, { _dz: 60, duration: 0.8, ease: 'expo.in', onUpdate: () => {
         // blur follows the speed of the zoom (how much it grew since the last frame)
         const z = hero0._dz, now = performance.now(), dt = Math.max(0.008, (now - lastT) / 1000);
-        hero0._blur = Math.min(0.3, Math.max(0, Math.log(z / lastZ) / dt) * 0.024); lastZ = z; lastT = now; draw(); } }, t + 2.2)
-      .to(hero0, { _dark: 1, duration: 0.3, ease: 'power1.in', onUpdate: draw }, t + 2.7)
+        hero0._blur = Math.min(0.3, Math.max(0, Math.log(z / lastZ) / dt) * 0.024); lastZ = z; lastT = now; req(); } }, t + 2.2)
+      .to(hero0, { _dark: 1, duration: 0.3, ease: 'power1.in', onUpdate: req }, t + 2.7)
       .call(() => { hero0._blur = 0; }, null, t + 3.0);
     t += 3.0;
     // the first piece opens out of the pupil
