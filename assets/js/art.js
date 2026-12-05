@@ -63,7 +63,8 @@
   function layoutDepth() {
     const vw = innerWidth, vh = innerHeight;
     dworld.innerHTML = items.map((it, i) => {
-      const w = Math.min(vw * 0.32, 420) * [1, 0.85, 1.1, 0.9, 1.05][i % 5];
+      // the first piece (Aletheia) opens the room: centred and a little larger
+      const w = Math.min(vw * 0.32, 420) * (i === 0 ? 1.3 : [1, 0.85, 1.1, 0.9, 1.05][i % 5]);
       const h = w * (it.dim[1] / it.dim[0]);
       return `<figure class="d-item" data-i="${i}" style="width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px">
         <button type="button" aria-label="${esc(it.title)}" data-cursor="View"><img src="${IMG(it.key, true)}" alt="" draggable="false" loading="${i < 6 ? 'eager' : 'lazy'}"></button>
@@ -72,7 +73,8 @@
     dItems = $$('.d-item', dworld).map((el, i) => {
       const side = i % 2 ? 1 : -1;
       const r = ((i * 9301 + 49297) % 233280) / 233280;
-      return { el, x: side * (vw * 0.14 + r * vw * 0.2), y: (((i * 7) % 5) - 2) * vh * 0.11, z: -i * SP };
+      // shifted one step so piece 0 sits at the front of the room when you arrive, not at the far end
+      return { el, x: i === 0 ? 0 : side * (vw * 0.14 + r * vw * 0.2), y: i === 0 ? 0 : (((i * 7) % 5) - 2) * vh * 0.11, z: -(i + 1) * SP };
     });
     dItems.forEach((d) => d.el.querySelector('button').addEventListener('click', () => { if (moved > 6) return; open(+d.el.dataset.i, d.el.querySelector('img')); }));
     applyFilter();
@@ -247,19 +249,21 @@
      boot
      ========================================================= */
   layoutWall(); layoutDepth();
-  off.x = tgt.x = -(W / 2 - innerWidth / 2); off.y = tgt.y = -(H / 2 - innerHeight / 2);
+  // the wall opens centred on the first piece, Aletheia
+  { const t0 = tiles[0]; off.x = tgt.x = -(t0.x + t0.w / 2 - innerWidth / 2); off.y = tgt.y = -(t0.y + t0.h / 2 - innerHeight / 2) + 40; }
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layoutWall(); layoutDepth(); }, 150); });
   let start = 'depth';
   try { start = sessionStorage.getItem('amode') || 'depth'; } catch (e) {}
   if (RM && start === 'depth') start = 'wall';
   setMode(start);
-  camT = cam = -400;
+  camT = cam = -150;
   loop();
 
   Y.ready((d) => {
     if (RM) return;
     gsap.from('.art-title h1', { yPercent: 100, opacity: 0, duration: 1.2, ease: 'power4.out', delay: d + 0.3 });
-    if (mode === 'depth') { cam = -2600; camT = 500; }
+    // fly in and come to rest just in front of the first piece, Aletheia
+    if (mode === 'depth') { cam = -3000; camT = -150; }
     else gsap.from($$('.tile button', plane), { scale: 0, duration: 1.2, ease: 'expo.out', delay: d + 0.1, stagger: { each: 0.035, from: 'center' } });
   });
 
