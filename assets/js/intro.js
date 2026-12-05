@@ -38,7 +38,7 @@
       <div class="i-top"><span>Yashas Mehta</span><span>Portfolio 2025–26</span><span class="num i-clock"></span></div>
       <div class="i-cross i-h"></div><div class="i-cross i-v"></div>
       <div class="i-win">
-        <canvas></canvas>
+        <div class="i-clip"><canvas></canvas></div>
         <i class="i-mk tl"></i><i class="i-mk tr"></i><i class="i-mk bl"></i><i class="i-mk br"></i>
         <div class="i-prog"><i></i></div>
       </div>
@@ -73,8 +73,8 @@
     };
     const cover = (im, x, y, w, h, dy = 0) => {
       if (!im || !im.naturalWidth) return;
-      const z = im._z || 1, fx = im._fx ?? 0.5, fy = im._fy ?? 0.5;
-      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z;
+      const fx = im._fx ?? 0.5, fy = im._fy ?? 0.5;
+      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
       const sw = W / s, sh = H / s;
       const sx = Math.min(Math.max(fx * im.naturalWidth - sw / 2, 0), im.naturalWidth - sw);
       const sy = Math.min(Math.max(fy * im.naturalHeight - sh / 2, 0), im.naturalHeight - sh);
@@ -84,8 +84,11 @@
     const S = { prev: null, next: null, p: 1, stag: 0, alt: false };
     const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2); // expo.inOut
     const draw = () => {
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      ctx.imageSmoothingQuality = 'high'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
       const span = 1 + S.stag * (SLICES - 1);
+      const moving = [];
+      // once every slice has landed, draw the image whole so no seams show between slices
+      if (S.p * span - (SLICES - 1) * S.stag >= 1) { cover(S.next, 0, 0, W, H); return; }
       for (let i = 0; i < SLICES; i++) {
         const x0 = Math.round(i * W / SLICES), x1 = Math.round((i + 1) * W / SLICES), sw = x1 - x0;
         const t = ease(Math.min(1, Math.max(0, S.p * span - i * S.stag)));
@@ -93,6 +96,7 @@
         if (t <= 0) continue;
         const dir = S.alt && i % 2 ? -1 : 1;
         const dy = Math.round((1 - t) * H * dir);
+        moving[i] = Math.abs(dy) > 1;
         ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, sw, H); ctx.clip();
         cover(S.next, x0, 0, sw, H, dy);
         if (Math.abs(dy) > 2) { // leading edge of the cut
@@ -102,9 +106,9 @@
         ctx.restore();
       }
       // section lines between slices while anything is moving
-      if (S.p > 0 && S.p < 1 && S.stag > 0) {
+      if (S.stag > 0) {
         ctx.fillStyle = 'rgba(0,0,0,.55)';
-        for (let i = 1; i < SLICES; i++) ctx.fillRect(Math.round(i * W / SLICES), 0, 1, H);
+        for (let i = 1; i < SLICES; i++) if (moving[i - 1] || moving[i]) ctx.fillRect(Math.round(i * W / SLICES), 0, 1, H);
       }
     };
 
@@ -140,9 +144,13 @@
 
     // 2. first frame rises in as slices, then the cuts speed up into hard cuts and ease off again
     let t = 0.95;
-    const hero0 = imgs[0]; hero0._fx = 0.53; hero0._fy = 0.36; hero0._z = 1.0001;
+    // opener: Aletheia, framed on the eye. A slow, even push-in done as a GPU transform (no resampling,
+    // so the graphite does not shimmer), then it eases back out as the first cut comes in.
+    const hero0 = imgs[0]; hero0._fx = 0.53; hero0._fy = 0.36;
+    gsap.set(cv, { transformOrigin: '53% 40%' });
     cutTo(0, t, 1.1, 0.1);
-    tl.to(hero0, { _z: 1.22, duration: 3.2, ease: 'power2.inOut', onUpdate: () => { if (S.next === hero0 || S.prev === hero0) draw(); } }, t + 0.2);
+    tl.fromTo(cv, { scale: 1 }, { scale: 1.05, duration: 2.6, ease: 'none' }, t)
+      .to(cv, { scale: 1, duration: 0.55, ease: 'power2.inOut' }, t + 2.6);
     t += 2.6;
     for (let k = 1; k < N - 1; k++) {
       const u = (k - 1) / (N - 3);                              // 0..1 across the ramp

@@ -394,7 +394,8 @@ html.is-intro body > :not(.intro2):not(.fan):not(script) { visibility: hidden; }
 .intro2 .i-h { left: 0; right: 0; top: 50%; height: 1px; transform-origin: center; }
 .intro2 .i-v { top: 0; bottom: 0; left: 50%; width: 1px; transform-origin: center; }
 .intro2 .i-win { position: absolute; left: 50%; top: 50%; width: var(--w); height: calc(var(--w) * .64); translate: -50% -50%; will-change: width, height; }
-.intro2 .i-win canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; }
+.intro2 .i-clip { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.intro2 .i-win canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; will-change: transform; }
 .intro2 .i-mk { position: absolute; width: 14px; height: 14px; border: 0 solid var(--vellum); }
 .intro2 .i-mk.tl { left: -10px; top: -10px; border-width: 1px 0 0 1px; }
 .intro2 .i-mk.tr { right: -10px; top: -10px; border-width: 1px 1px 0 0; }
