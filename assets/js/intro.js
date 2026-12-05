@@ -80,16 +80,22 @@
       let sx = Math.min(Math.max(fx * im.naturalWidth - sw / 2, 0), im.naturalWidth - sw);
       let sy = Math.min(Math.max(fy * im.naturalHeight - sh / 2, 0), im.naturalHeight - sh);
       if (im._dz > 1) { // dive: zoom about the focus point, sampled straight from the full-size drawing
-        const px = fx * im.naturalWidth, py = fy * im.naturalHeight, z = im._dz;
-        sx = px - (px - sx) / z; sy = py - (py - sy) / z;
-        const k = s * z, rx = sx + x / k, ry = sy + y / k, rw = w / k, rh = h / k;
-        // inside the upscaled crop: sample the sharper version, same coordinates times four
+        const px = fx * im.naturalWidth, py = fy * im.naturalHeight, bx = sx, by = sy;
         const kx = im.naturalWidth / 1457;
         const ex = EYE.x * kx, ey = EYE.y * kx, ew = EYE.w * kx, eh = EYE.h * kx, ek = EYE.k / kx;
-        if (eyeHD.naturalWidth && rx >= ex && ry >= ey && rx + rw <= ex + ew && ry + rh <= ey + eh) {
-          ctx.drawImage(eyeHD, (rx - ex) * ek, (ry - ey) * ek, rw * ek, rh * ek, x, y + dy, w, h); return;
-        }
-        ctx.drawImage(im, rx, ry, rw, rh, x, y + dy, w, h); return;
+        const at = (z) => {
+          const zx = px - (px - bx) / z, zy = py - (py - by) / z, k = s * z;
+          const rx = zx + x / k, ry = zy + y / k, rw = w / k, rh = h / k;
+          // inside the upscaled crop: sample the sharper version, same coordinates times four
+          if (eyeHD.naturalWidth && rx >= ex && ry >= ey && rx + rw <= ex + ew && ry + rh <= ey + eh) ctx.drawImage(eyeHD, (rx - ex) * ek, (ry - ey) * ek, rw * ek, rh * ek, x, y + dy, w, h);
+          else ctx.drawImage(im, rx, ry, rw, rh, x, y + dy, w, h);
+        };
+        const blur = im._blur || 0;
+        if (blur < 0.004) { at(im._dz); return; }
+        // radial motion blur: average a few copies trailing behind the zoom, spread by its speed
+        const n = 12;
+        for (let i = 0; i < n; i++) { ctx.globalAlpha = 1 / (i + 1); at(im._dz * Math.exp(-blur * i / (n - 1))); }
+        ctx.globalAlpha = 1; return;
       }
       // source rect for this slice
       ctx.drawImage(im, sx + x / s, sy + y / s, w / s, h / s, x, y + dy, w, h);
@@ -179,13 +185,17 @@
     };
     tl.call(aimEye, null, t);
     cutTo(0, t, 1.1, 0.1);
-    hero0._dz = 1; hero0._dark = 0;
+    hero0._dz = 1; hero0._dark = 0; hero0._blur = 0; let lastZ = 1.06, lastT = performance.now();
     tl.fromTo(cv, { scale: 1 }, { scale: 1.06, duration: 2.0, ease: 'sine.inOut' }, t + 0.2)
       // hand the zoom from CSS to the canvas without a jump: same scale, same fixed point (the pupil)
       .call(() => { hero0._dz = 1.06; gsap.set(cv, { scale: 1 }); draw(); }, null, t + 2.2)
-      .to(hero0, { _dz: 60, duration: 1.15, ease: 'expo.in', onUpdate: draw }, t + 2.2)
-      .to(hero0, { _dark: 1, duration: 0.45, ease: 'power1.in', onUpdate: draw }, t + 2.9);
-    t += 3.35;
+      .to(hero0, { _dz: 60, duration: 0.8, ease: 'expo.in', onUpdate: () => {
+        // blur follows the speed of the zoom (how much it grew since the last frame)
+        const z = hero0._dz, now = performance.now(), dt = Math.max(0.008, (now - lastT) / 1000);
+        hero0._blur = Math.min(0.3, Math.max(0, Math.log(z / lastZ) / dt) * 0.024); lastZ = z; lastT = now; draw(); } }, t + 2.2)
+      .to(hero0, { _dark: 1, duration: 0.3, ease: 'power1.in', onUpdate: draw }, t + 2.7)
+      .call(() => { hero0._blur = 0; }, null, t + 3.0);
+    t += 3.0;
     // the first piece opens out of the pupil
     cutTo(1, t, 0.75, 0, false, true);
     t += 0.95;
