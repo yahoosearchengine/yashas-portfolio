@@ -1,30 +1,34 @@
-/* Opening sequence: a speed-ramped cut through the work that lands on Hurdman North
-   and opens out into the homepage. Plays once per browser session. */
+/* Opening sequence. Crop marks find the sheet, the work is cut in as vertical
+   section slices that speed up into hard cuts, then Hurdman North lands slice by
+   slice and opens out into the homepage. Plays once per browser session. */
 (() => {
   const { $, $$, IMG, esc } = Y;
 
   // frames, in cut order. The last one is the hero image underneath.
   const FRAMES = [
-    ['safewing/final-5', 'The Safewing', '2025'],
-    ['drawing/cover', 'Land', '2025'],
-    ['hill/model-1', 'Journey Down a Hill', '2025'],
-    ['art/aletheia', 'Aletheia', '2024'],
     ['solidvoid/face-1', 'Solid / Void', '2026'],
+    ['hill/hero', 'Journey Down a Hill', '2025'],
+    ['hurdman/night-close', 'Hurdman North', '2026'],
+    ['art/aletheia', 'Aletheia', '2024'],
     ['village/site-6', 'An Urban Village', '2026'],
+    ['drawing/perspective', 'Drawing and Media', '2025'],
     ['art/strix', 'STRIX', '2025'],
-    ['safewing/detail-4', 'The Safewing', '2025'],
+    ['hill/model-1', 'Journey Down a Hill', '2025'],
     ['art/fortitude', 'Fortitude', '2023'],
     ['village/light-1', 'An Urban Village', '2026'],
-    ['planter/detail-2', 'Planter', '2025'],
-    ['art/penumbra', 'Penumbra', '2024'],
-    ['hill/plan-2', 'Journey Down a Hill', '2025'],
-    ['hurdman/cluster-2', 'Hurdman North', '2026'],
-    ['art/pyronova', 'Pyronova', '2025'],
     ['solidvoid/face-4', 'Solid / Void', '2026'],
-    ['drawing/gallery', 'Drawing and Media', '2025'],
+    ['art/penumbra', 'Penumbra', '2024'],
+    ['hurdman/cluster-2', 'Hurdman North', '2026'],
+    ['planter/detail-2', 'Planter', '2025'],
+    ['art/pyronova', 'Pyronova', '2025'],
+    ['village/p3b-axo', 'An Urban Village', '2026'],
     ['hurdman/dusk-close', 'Hurdman North', '2026'],
     ['hurdman/night-aerial-v2', 'Hurdman North', '2026'],
   ];
+  const N = FRAMES.length;
+  const SLICES = 7;
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const split = (s) => [...s].map((c) => `<span class="ch"><span>${c}</span></span>`).join('');
 
   Y.runIntro = (done) => {
     const html = document.documentElement;
@@ -32,81 +36,139 @@
     el.className = 'intro2';
     el.innerHTML = `
       <div class="i-top"><span>Yashas Mehta</span><span>Portfolio 2025–26</span><span class="num i-clock"></span></div>
-      <div class="i-rule"></div>
-      <div class="i-win"><div class="i-frames">${FRAMES.map(([k], i) =>
-        `<img src="${IMG(k, i < FRAMES.length - 1)}" alt="" class="${i ? '' : 'on'}" decoding="async">`).join('')}</div></div>
+      <div class="i-cross i-h"></div><div class="i-cross i-v"></div>
+      <div class="i-win">
+        <canvas></canvas>
+        <i class="i-mk tl"></i><i class="i-mk tr"></i><i class="i-mk bl"></i><i class="i-mk br"></i>
+        <div class="i-prog"><i></i></div>
+      </div>
       <div class="i-name" aria-hidden="true">
-        <span class="i-l"><span class="i-in">Yashas</span></span>
-        <span class="i-r"><span class="i-in">Mehta</span></span>
+        <span class="i-l"><span class="i-in">${split('Yashas')}</span></span>
+        <span class="i-r"><span class="i-in">${split('Mehta')}</span></span>
       </div>
       <div class="i-bot">
-        <span class="i-cap"><b>${esc(FRAMES[0][1])}</b> <span>${FRAMES[0][2]}</span></span>
-        <span class="i-count num">000</span>
+        <span class="i-cap"><span class="i-roll"><b></b> <span></span></span></span>
+        <span class="i-count num"><span class="i-n">00</span><small>/${pad2(N)}</small></span>
       </div>`;
     document.body.append(el);
     html.classList.remove('is-intro');
 
-    const win = $('.i-win', el), imgs = $$('.i-frames img', el);
-    const capB = $('.i-cap b', el), capS = $('.i-cap span', el), count = $('.i-count', el);
-    const left = $('.i-l .i-in', el), right = $('.i-r .i-in', el);
-    const clockEl = $('.i-clock', el);
-    clockEl.textContent = new Intl.DateTimeFormat('en-CA', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'America/Toronto' }).format(new Date());
+    const win = $('.i-win', el), cv = $('canvas', win), ctx = cv.getContext('2d');
+    const marks = $$('.i-mk', el), prog = $('.i-prog i', el);
+    const roll = $('.i-roll', el), capB = $('.i-roll b', el), capS = $('.i-roll > span', el), num = $('.i-n', el);
+    const chL = $$('.i-l .ch > span', el), chR = $$('.i-r .ch > span', el);
+    $('.i-clock', el).textContent = new Intl.DateTimeFormat('en-CA', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'America/Toronto' }).format(new Date());
 
-    // decode every frame first (max 2.5 s) so the ramp never cuts to black
+    // images: small versions for the cuts, the full one for the landing frame
+    const imgs = FRAMES.map(([k], i) => { const im = new Image(); im.decoding = 'async'; im.src = IMG(k, i < N - 1); return im; });
     const need = Promise.all(imgs.map((im) => im.decode().catch(() => {})));
     const timeout = new Promise((r) => setTimeout(r, 2500));
 
-    let cur = 0;
-    const show = (k) => {
-      if (k === cur) return;
-      imgs[cur].classList.remove('on'); imgs[k].classList.add('on'); cur = k;
-      capB.textContent = FRAMES[k][1]; capS.textContent = FRAMES[k][2];
+    // ---- canvas ----
+    let W = 0, H = 0;
+    const fit = () => {
+      const r = win.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      const w = Math.round(r.width * d), h = Math.round(r.height * d);
+      if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; }
+    };
+    const cover = (im, x, y, w, h, dy = 0) => {
+      if (!im || !im.naturalWidth) return;
+      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+      const sw = W / s, sh = H / s, sx = (im.naturalWidth - sw) / 2, sy = (im.naturalHeight - sh) / 2;
+      // source rect for this slice
+      ctx.drawImage(im, sx + x / s, sy + y / s, w / s, h / s, x, y + dy, w, h);
+    };
+    const S = { prev: null, next: null, p: 1, stag: 0, alt: false };
+    const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2); // expo.inOut
+    const draw = () => {
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      const span = 1 + S.stag * (SLICES - 1);
+      for (let i = 0; i < SLICES; i++) {
+        const x0 = Math.round(i * W / SLICES), x1 = Math.round((i + 1) * W / SLICES), sw = x1 - x0;
+        const t = ease(Math.min(1, Math.max(0, S.p * span - i * S.stag)));
+        if (t < 1) cover(S.prev, x0, 0, sw, H);
+        if (t <= 0) continue;
+        const dir = S.alt && i % 2 ? -1 : 1;
+        const dy = Math.round((1 - t) * H * dir);
+        ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, sw, H); ctx.clip();
+        cover(S.next, x0, 0, sw, H, dy);
+        if (Math.abs(dy) > 2) { // leading edge of the cut
+          ctx.fillStyle = 'rgba(228,229,224,.85)';
+          ctx.fillRect(x0, dir > 0 ? dy : dy + H - 1, sw, Math.max(1, H / 600));
+        }
+        ctx.restore();
+      }
+      // section lines between slices while anything is moving
+      if (S.p > 0 && S.p < 1 && S.stag > 0) {
+        ctx.fillStyle = 'rgba(0,0,0,.55)';
+        for (let i = 1; i < SLICES; i++) ctx.fillRect(Math.round(i * W / SLICES), 0, 1, H);
+      }
     };
 
-    // speed ramp: expo.inOut on the frame index = slow, then a blur of cuts, then a soft landing
-    const p = { v: 0 };
-    let lastV = 0, lastT = performance.now();
-    const skewL = gsap.quickSetter([left, right], 'skewX', 'deg');
-    const blur = gsap.quickSetter(win, 'filter');
+    const caption = (k) => {
+      capB.textContent = FRAMES[k][1]; capS.textContent = FRAMES[k][2]; num.textContent = pad2(k + 1);
+      prog.style.transform = `scaleX(${(k + 1) / N})`;
+    };
 
+    // ---- timeline ----
     const tl = gsap.timeline({ paused: true });
-    tl
-      // a hairline draws across, then opens into the frame like a shutter
-      .fromTo($('.i-rule', el), { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: 'expo.inOut' })
-      .fromTo(win, { clipPath: 'inset(50% 0 50% 0)' }, { clipPath: 'inset(0% 0 0% 0)', duration: 0.8, ease: 'expo.out' }, 0.55)
-      .to($('.i-rule', el), { opacity: 0, duration: 0.3 }, 0.9)
-      .fromTo([left, right], { yPercent: 110 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.06 }, 0.6)
-      .fromTo([$('.i-top', el), $('.i-bot', el)], { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.7)
-      // the ramp
-      .to(p, {
-        v: FRAMES.length - 1, duration: 2.9, ease: 'expo.inOut',
-        onUpdate: () => {
-          const now = performance.now();
-          const k = Math.round(p.v);
-          show(k);
-          const vel = Math.abs(p.v - lastV) / Math.max(1, now - lastT) * 1000; // frames per second
-          lastV = p.v; lastT = now;
-          const amt = Math.min(1, vel / 40);
-          blur(`blur(${(amt * 6).toFixed(2)}px) contrast(${1 + amt * 0.25})`);
-          skewL(-amt * 14);
-          gsap.set(win, { scaleX: 1 + amt * 0.08, scaleY: 1 - amt * 0.04 });
-          count.textContent = String(Math.round(p.v / (FRAMES.length - 1) * 100)).padStart(3, '0');
+    const cutTo = (k, at, dur, stag, alt = false) => {
+      tl.fromTo(S, { p: 0 }, {
+        p: 1, duration: dur, ease: 'none', immediateRender: false,
+        onStart: () => {
+          S.prev = k ? imgs[k - 1] : null; S.next = imgs[k]; S.stag = stag; S.alt = alt;
+          caption(k);
+          if (dur > 0.2) gsap.fromTo(roll, { yPercent: 100 }, { yPercent: 0, duration: 0.45, ease: 'expo.out' });
         },
-      }, 1.05)
-      // land: settle, then punch in
-      .set(win, { filter: 'none', scaleX: 1, scaleY: 1 })
-      .set([left, right], { skewX: 0 })
-      .to(win, { scale: 1.04, duration: 0.25, ease: 'power2.out' }, '+=0.12')
-      // open to full bleed; the name splits off the edges
-      .add('open')
-      .to(win, { width: '100vw', height: '100vh', scale: 1, duration: 1.25, ease: 'expo.inOut' }, 'open')
-      .to(left, { xPercent: -120, skewX: 18, duration: 1.1, ease: 'expo.in' }, 'open')
-      .to(right, { xPercent: 120, skewX: -18, duration: 1.1, ease: 'expo.in' }, 'open')
+        onUpdate: draw,
+      }, at);
+    };
+
+    // 1. crop marks fly in from the screen corners and register on the sheet
+    tl.fromTo($('.i-h', el), { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'expo.inOut' }, 0)
+      .fromTo($('.i-v', el), { scaleY: 0 }, { scaleY: 1, duration: 0.8, ease: 'expo.inOut' }, 0.05)
+      .from(marks, {
+        x: (i) => (i % 2 ? 1 : -1) * innerWidth * 0.5, y: (i) => (i < 2 ? -1 : 1) * innerHeight * 0.5,
+        duration: 0.9, ease: 'expo.inOut', stagger: 0.03,
+      }, 0.1)
+      .to($$('.i-cross', el), { opacity: 0, duration: 0.4 }, 0.85)
+      .fromTo([$('.i-top', el), $('.i-bot', el)], { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.6)
+      .fromTo([...chL, ...chR], { yPercent: 115 }, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.035 }, 0.75);
+
+    // 2. first frame rises in as slices, then the cuts speed up into hard cuts and ease off again
+    let t = 0.95;
+    cutTo(0, t, 1.0, 0.1);
+    t += 1.15;
+    for (let k = 1; k < N - 1; k++) {
+      const u = (k - 1) / (N - 3);                              // 0..1 across the ramp
+      const gap = 0.06 + 0.42 * Math.pow(1 - Math.sin(Math.PI * Math.min(1, u * 1.15)), 2.4);
+      const dur = Math.min(0.55, gap * 0.9);
+      const stag = Math.max(0, Math.min(1, (dur - 0.09) / 0.3)) * 0.1;
+      cutTo(k, t, dur, stag);
+      t += gap;
+    }
+    // 3. landing: Hurdman North closes in from both directions
+    t += 0.05;
+        cutTo(N - 1, t, 1.3, 0.08, true);
+    t += 1.3;
+
+    // 4. open to full bleed; the marks ride out to the screen corners, the name lifts away
+    tl.add('open', t + 0.2)
+      .to(win, {
+        width: '100vw', height: '100vh', duration: 1.25, ease: 'expo.inOut',
+        onUpdate: () => { fit(); draw(); },
+      }, 'open')
+      .to(marks, { opacity: 0, duration: 0.5 }, 'open+=0.6')
+      .to($('.i-prog', el), { opacity: 0, duration: 0.3 }, 'open')
+      .to(chL, { yPercent: -115, duration: 0.7, ease: 'expo.in', stagger: { each: 0.03, from: 'end' } }, 'open')
+      .to(chR, { yPercent: -115, duration: 0.7, ease: 'expo.in', stagger: 0.03 }, 'open')
       .to([$('.i-top', el), $('.i-bot', el)], { opacity: 0, duration: 0.4 }, 'open')
       .to(el, { backgroundColor: 'rgba(14,15,16,0)', duration: 0.6 }, 'open+=0.6')
       .call(() => { try { sessionStorage.setItem('seen', '1'); } catch (e) {} done && done(0.1); }, null, 'open+=0.95')
       .to(el, { opacity: 0, duration: 0.45, ease: 'power1.out', onComplete: () => el.remove() }, 'open+=1.15');
 
-    Promise.race([need, timeout]).then(() => tl.play());
+    fit(); draw();
+    addEventListener('resize', () => { fit(); draw(); });
+    Promise.race([need, timeout]).then(() => { fit(); tl.play(); });
   };
 })();
