@@ -54,7 +54,7 @@
     range.value = t;
     range.setAttribute('aria-valuetext', fmt(t));
   }
-  setTime(21.5);
+  setTime(RM ? 21.5 : 12);
   // the glowing fill of the name follows the light
   if (lens) {
     const nameF = $('.hname .f', hero);
@@ -160,11 +160,9 @@
     if (RM) return;
     gsap.from(lines, { yPercent: 105, duration: 1.3, ease: 'power4.out', delay: d + 1.1 });
     gsap.from([$('.lede', hero), $('.dial', hero)], { opacity: 0, y: 14, duration: 1, ease: 'power3.out', delay: d + 1.6, stagger: 0.1 });
-    // once the render has developed, the dial winds back to morning and plays the day through to night,
+    // the site opens in daylight; once the render has developed, the dial runs quickly to night,
     // the same sweep as the project page, then hands the dial over
-    auto = gsap.timeline({ delay: d + 2.3, onUpdate: () => setTime(state.t) })
-      .to(state, { t: 7, duration: 1.3, ease: 'power3.inOut' })
-      .to(state, { t: 21.5, duration: 3.8, ease: 'sine.inOut' }, '+=0.35');
+    auto = gsap.to(state, { t: 21.5, duration: 1.6, ease: 'power2.inOut', delay: d + 1.9, onUpdate: () => setTime(state.t) });
     $('.dial', hero).addEventListener('pointerdown', () => auto && auto.kill(), { once: true });
     // heading parallax on scroll
     gsap.to($('h1', hero), { yPercent: -30, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });

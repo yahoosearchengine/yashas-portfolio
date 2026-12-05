@@ -1,6 +1,6 @@
 /* Opening sequence. Crop marks find the sheet, the work is cut in as vertical
    section slices that speed up into hard cuts, then Hurdman North lands slice by
-   slice and opens out into the homepage. Plays once per browser session. */
+   slice, in daylight, and opens out into the homepage. Plays once per browser session. */
 (() => {
   const { $, $$, IMG, esc } = Y;
 
@@ -23,7 +23,7 @@
     ['art/pyronova', 'Pyronova', '2025'],
     ['village/p3b-axo', 'An Urban Village', '2026'],
     ['hurdman/dusk-close', 'Hurdman North', '2026'],
-    ['hurdman/night-aerial-v2', 'Hurdman North', '2026'],
+    ['hurdman/day-aerial-v2', 'Hurdman North', '2026'],
   ];
   const N = FRAMES.length;
   const SLICES = 7;
