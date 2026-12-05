@@ -102,7 +102,9 @@ window.PROJECTS = [
       'Each blade is a triangle that rests on the one before it, so the structure reads as one gesture from a distance and as a set of ribs and shadows up close.',
     ],
     blocks: [
-      { type: 'compare', a: 'safewing/cross-section', b: 'safewing/final-1', labelA: 'Drawn', labelB: 'Built', caption: 'Drag to compare the cross section with the final model' },
+      { type: 'compare', a: 'safewing/cross-section', b: 'safewing/final-1', labelA: 'Drawn', labelB: 'Built', caption: 'Drag to turn the drawn elevation into the built model',
+        // the drawing scaled, flipped and placed so its fan sits on the model's (percent of the frame)
+        fitA: { left: -35.73, top: 14.76, size: 163.4, flip: true } },
       { type: 'grid', imgs: ['safewing/rough-1', 'safewing/rough-2', 'safewing/rough-3', 'safewing/rough-4'], caption: 'Rough model in chipboard' },
       { type: 'full', img: 'safewing/final-5', caption: 'Final model, 1:50' },
       { type: 'grid', imgs: ['safewing/detail-1', 'safewing/detail-3', 'safewing/detail-4', 'safewing/detail-6'], caption: 'Ribs and folds' },

@@ -883,3 +883,10 @@ html.is-busy .pbar { opacity: 0; }
 
 /* projects: the hint under the fan reads as an instruction, not a footnote */
 .fan-hint { color: rgba(228,229,224,.75) !important; }
+
+/* compare: drawing registered over the model */
+.b-compare .top.fit { position: absolute; inset: 0; overflow: hidden; background: #ebebe9; }
+/* fade the scan's edges into the paper's own tone so no border shows */
+.b-compare .top.fit img { inset: auto; object-fit: fill;
+  -webkit-mask-image: linear-gradient(to right, transparent 6.2%, #000 11%, #000 89%, transparent 94.2%), linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 6.2%, #000 11%, #000 89%, transparent 94.2%), linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%); mask-composite: intersect; }

@@ -40,7 +40,9 @@
           <p class="cap"><span class="n">${n()}</span>${esc(b.caption)}</p></section>`;
       case 'compare':
         return `<figure class="block b-compare"><div class="frame" data-cursor="Drag">
-          <img src="${IMG(b.b)}" alt="${esc(b.labelB)}"><img class="top" src="${IMG(b.a)}" alt="${esc(b.labelA)}" style="background:#fff;object-fit:contain">
+          <img src="${IMG(b.b)}" alt="${esc(b.labelB)}">${b.fitA
+            ? `<div class="top fit"><img src="${IMG(b.a)}" alt="${esc(b.labelA)}" style="left:${b.fitA.left}%;top:${b.fitA.top}%;width:${b.fitA.size}%;height:${b.fitA.size}%;${b.fitA.flip ? 'transform:scaleX(-1)' : ''}"></div>`
+            : `<img class="top" src="${IMG(b.a)}" alt="${esc(b.labelA)}" style="background:#fff;object-fit:contain">`}
           <div class="bar"></div><span class="lab a">${esc(b.labelA)}</span><span class="lab b">${esc(b.labelB)}</span>
           <input type="range" min="0" max="100" value="50" aria-label="Compare drawing and model"></div>
           <figcaption><span class="n">${n()}</span>${esc(b.caption)}</figcaption></figure>`;
