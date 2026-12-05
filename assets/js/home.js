@@ -12,7 +12,7 @@
     </div>
     ${FEATURED.map((s) => PROJECTS.find((p) => p.slug === s)).map((p) => `
       <a class="hs-card" href="project.html#${p.slug}" data-link data-cursor="Open">
-        <div class="im"><img src="${IMG(p.cover)}" alt="${esc(p.title)}" loading="lazy"></div>
+        <div class="im"><img src="${IMG(p.cover, true)}" srcset="${IMG(p.cover, true)} 900w, ${IMG(p.cover)} 2000w" sizes="(max-width: 860px) 80vw, 40vw" alt="${esc(p.title)}" loading="lazy" decoding="async"></div>
         <div class="meta"><span class="s">${esc(p.sheet)}</span><span class="n">${esc(p.title)}</span><span class="y num">${esc(p.term)}</span><span class="d">${esc(p.short)}</span></div>
       </a>`).join('')}
     <div class="hs-end"><a href="projects.html" data-link>The full<br>drawing set <span>Projects</span></a></div>`;
@@ -59,8 +59,9 @@
   if (lens) {
     const nameF = $('.hname .f', hero);
     let lx = -1, ly = -1;
+    let fr = 0;
     gsap.ticker.add(() => {
-      if (Y.busy()) return;
+      if (Y.busy() || scrollY > innerHeight || (fr++ & 1)) return;
       const p = lens.pointer(), r = hero.getBoundingClientRect(), b = nameF.getBoundingClientRect();
       const x = Math.round(p.x * r.width + r.left - b.left), y = Math.round(p.y * r.height + r.top - b.top);
       if (x === lx && y === ly) return; lx = x; ly = y;

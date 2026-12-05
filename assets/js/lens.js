@@ -113,8 +113,8 @@
     gl.uniform1f(U('uImgA'), 16 / 9);
 
     // trail mask painted on a small 2D canvas
-    const mc = document.createElement('canvas'); mc.width = 512; mc.height = 512;
-    const mx = mc.getContext('2d'); mx.fillStyle = '#000'; mx.fillRect(0, 0, 512, 512);
+    const M = 256; const mc = document.createElement('canvas'); mc.width = M; mc.height = M;
+    const mx = mc.getContext('2d'); mx.fillStyle = '#000'; mx.fillRect(0, 0, M, M);
     const ptr = { x: .5, y: .5, tx: .5, ty: .5, active: false, last: 0 };
     let dark = 1, dusk = 1;
     const tl = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -154,14 +154,14 @@
       ptr.x += (ptr.tx - ptr.x) * .12; ptr.y += (ptr.ty - ptr.y) * .12;
       const vel = Math.hypot(ptr.x - px, ptr.y - py);
       mx.globalCompositeOperation = 'source-over';
-      mx.fillStyle = 'rgba(0,0,0,0.05)'; mx.fillRect(0, 0, 512, 512);
+      mx.fillStyle = 'rgba(0,0,0,0.05)'; mx.fillRect(0, 0, M, M);
       const asp = canvas.width / canvas.height;
-      const rad = 46 + Math.min(44, vel * 3600);
-      const g = mx.createRadialGradient(ptr.x * 512, ptr.y * 512, 0, ptr.x * 512, ptr.y * 512, rad);
+      const rad = (46 + Math.min(44, vel * 3600)) * M / 512;
+      const g = mx.createRadialGradient(ptr.x * M, ptr.y * M, 0, ptr.x * M, ptr.y * M, rad);
       g.addColorStop(0, 'rgba(255,255,255,0.6)'); g.addColorStop(0.55, 'rgba(255,255,255,0.42)'); g.addColorStop(1, 'rgba(255,255,255,0)');
       mx.globalCompositeOperation = 'lighter';
-      mx.save(); mx.translate(ptr.x * 512, ptr.y * 512); mx.scale(1 / Math.max(.6, asp / 1.6), 1); mx.translate(-ptr.x * 512, -ptr.y * 512);
-      mx.fillStyle = g; mx.beginPath(); mx.arc(ptr.x * 512, ptr.y * 512, rad, 0, Math.PI * 2); mx.fill(); mx.restore();
+      mx.save(); mx.translate(ptr.x * M, ptr.y * M); mx.scale(1 / Math.max(.6, asp / 1.6), 1); mx.translate(-ptr.x * M, -ptr.y * M);
+      mx.fillStyle = g; mx.beginPath(); mx.arc(ptr.x * M, ptr.y * M, rad, 0, Math.PI * 2); mx.fill(); mx.restore();
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, maskTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, mc);
       tl.x += (tl.tx - tl.x) * .08; tl.y += (tl.ty - tl.y) * .08; gl.uniform2f(U('uTilt'), tl.x, tl.y); gl.uniform1f(U('uReveal'), fx.reveal); gl.uniform1f(U('uHS'), fx.hs);

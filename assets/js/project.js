@@ -45,11 +45,11 @@
           <figcaption><span class="n">${n()}</span>${esc(b.caption)}</figcaption></figure>`;
       case 'sequence':
         return `<section class="block b-sequence"><div class="pin">
-          <div class="stage">${b.frames.map((k, j) => `<img src="${IMG(k)}" alt="" class="${j ? '' : 'on'}">`).join('')}</div>
+          <div class="stage">${b.frames.map((k, j) => `<img src="${IMG(k)}" alt="" class="${j ? '' : 'on'}" decoding="async">`).join('')}</div>
           <div class="read"><div class="count num"><span>01</span>/${String(b.frames.length).padStart(2, '0')}</div><p>${esc(b.caption)}</p><div class="bar"><i></i></div></div>
         </div></section>`;
       case 'boards':
-        return `<section class="block b-boards"><div class="rail" data-cursor="Drag">${b.imgs.map((k) => `<button type="button" class="zoomable" data-src="${IMG(k)}" data-cap="${esc(P.title)}"><img src="${IMG(k, true)}" alt="Presentation board" loading="lazy"></button>`).join('')}</div><p class="cap"><span class="n">${n()}</span>${esc(b.caption)}</p></section>`;
+        return `<section class="block b-boards"><div class="rail" data-cursor="Drag">${b.imgs.map((k) => `<button type="button" class="zoomable" data-src="${IMG(k)}" data-cap="${esc(P.title)}"><img src="${IMG(k, true)}" alt="Presentation board" loading="lazy" decoding="async"></button>`).join('')}</div><p class="cap"><span class="n">${n()}</span>${esc(b.caption)}</p></section>`;
       case 'film':
         return `<figure class="block b-video b-film"><video data-hls="${esc(b.hls || '')}" data-mp4="${esc(b.src)}" poster="${esc(b.poster)}" controls playsinline preload="none"></video><figcaption><span class="n">${n()}</span>${esc(b.caption)}</figcaption></figure>`;
       case 'video':
