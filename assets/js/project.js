@@ -110,7 +110,10 @@
       gsap.to($('.screen', el), { opacity: 0, duration: 0.25, onComplete: () => { load(+b.dataset.v); gsap.to($('.screen', el), { opacity: 1, duration: 0.4 }); } });
     }));
     // preload all views
-    views.forEach((vw) => ['day', 'dusk', 'night'].forEach((k) => { const im = new Image(); im.src = IMG(vw[k]); }));
+    // preload the other cameras only once this viewer is close to the screen
+    const io = new IntersectionObserver((en) => { if (!en[0].isIntersecting) return; io.disconnect();
+      views.forEach((vw) => ['day', 'dusk', 'night'].forEach((k) => { const im = new Image(); im.decoding = 'async'; im.src = IMG(vw[k]); })); }, { rootMargin: '600px' });
+    io.observe(el);
     if (!RM) ScrollTrigger.create({ trigger: el, start: 'top 60%', once: true, onEnter: () => {
       const o = { t: 12 }; gsap.to(o, { t: 21.5, duration: 3, ease: 'power2.inOut', onUpdate: () => { set(o.t); range.value = o.t; } });
     } });
