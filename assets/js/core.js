@@ -316,10 +316,12 @@
       if (m.dataset.rv) return; m.dataset.rv = 1;
       const img = m.querySelector('img, video');
       if (RM) return;
-      gsap.set(m, { clipPath: 'inset(0 0 100% 0)' });
-      gsap.timeline({ scrollTrigger: { trigger: m, start: 'top 88%' } })
-        .to(m, { clipPath: 'inset(0 0 0% 0)', duration: 1.3, ease: 'power4.inOut' })
-        .from(img, { scale: 1.18, duration: 1.6, ease: 'power3.out' }, 0);
+      // direction and delay can be set per image (pairs open outward, grids ripple in)
+      const from = { up: 'inset(100% 0 0 0)', down: 'inset(0 0 100% 0)', left: 'inset(0 100% 0 0)', right: 'inset(0 0 0 100%)' }[m.dataset.dir || 'down'];
+      gsap.set(m, { clipPath: from });
+      gsap.timeline({ scrollTrigger: { trigger: m, start: 'top 88%', once: true }, delay: +(m.dataset.delay || 0) })
+        .to(m, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power4.inOut' })
+        .from(img, { scale: 1.18, duration: 1.6, ease: 'power3.out', clearProps: m.closest('.b-full') ? '' : 'transform' }, 0);
     });
   };
 

@@ -148,7 +148,39 @@
     addEventListener('pointerup', () => { if (!down) return; down = null; rail.classList.remove('dragging'); setTimeout(() => rail.classList.remove('moved'), 50); });
   });
 
+  /* ---------- scroll choreography (one-shot, transform and opacity only, so it stays smooth) ---------- */
+  // pairs open outward from the gutter, grids ripple in, each with a short stagger
+  $$('.b-pair').forEach((g) => $$('.media-reveal', g).forEach((m, j) => { m.dataset.dir = j ? 'right' : 'left'; m.dataset.delay = j * 0.12; }));
+  $$('.b-grid').forEach((g) => $$('.media-reveal', g).forEach((m, j) => { m.dataset.dir = j % 2 ? 'up' : 'down'; m.dataset.delay = j * 0.09; }));
   Y.reveals();
+  if (!RM) {
+    const once = (targets, vars, start = 'top 90%') => ScrollTrigger.batch(targets, {
+      start, once: true, onEnter: (els) => gsap.fromTo(els, vars.from, { ...vars.to, stagger: vars.stagger || 0.08, overwrite: true }),
+    });
+    // title block: each row drops in, its hairline draws across
+    gsap.from('.titleblock > div', { opacity: 0, y: 16, duration: 0.9, ease: 'power3.out', stagger: 0.06, scrollTrigger: { trigger: '.titleblock', start: 'top 92%', once: true } });
+    // intro and text blocks: paragraphs lift in
+    once('.p-intro .tools, .p-intro .body p, .b-text p', { from: { opacity: 0, y: 28 }, to: { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, stagger: 0.12 });
+    // captions: the figure number slides in first, then the text
+    $$('.blocks figcaption, .blocks .cap').forEach((c) => {
+      const num = c.querySelector('.n');
+      const tl = gsap.timeline({ scrollTrigger: { trigger: c, start: 'top 95%', once: true } });
+      if (num) tl.from(num, { xPercent: -40, opacity: 0, duration: 0.7, ease: 'power3.out' });
+      tl.from(c, { opacity: 0, y: 10, duration: 0.8, ease: 'power3.out' }, num ? 0.1 : 0);
+    });
+    // full-width images drift slightly against the scroll (a handful of transforms, compositor only)
+    $$('.b-full .media-reveal img').forEach((im) => {
+      gsap.set(im, { willChange: 'transform' });
+      gsap.fromTo(im, { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: im.closest('.b-full'), start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+    });
+    // boards slide in from the right as a set
+    $$('.b-boards .rail > *').length && gsap.from('.b-boards .rail > *', { x: 120, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: '.b-boards', start: 'top 85%', once: true } });
+    // time viewer and compare slider rise into place
+    once('.b-time, .b-compare', { from: { opacity: 0, y: 40, scale: 0.985 }, to: { opacity: 1, y: 0, scale: 1, duration: 1.2, ease: 'power3.out' } }, 'top 92%');
+    // next project: the card's image eases in under the title
+    const nx = $('.next');
+    if (nx) gsap.from($('img', nx), { scale: 1.12, opacity: 0, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: nx, start: 'top 85%', once: true } });
+  }
 
   /* full films stream in full HD over HLS: natively in Safari, through hls.js elsewhere, MP4 as the fallback */
   $$('.b-film video').forEach((v) => {
@@ -187,6 +219,8 @@
     if (RM) return;
     gsap.from(lines, { yPercent: 105, duration: 1.25, ease: 'power4.out', stagger: 0.08, delay: d + 0.2 });
     gsap.from(['.p-hero .short', '.p-hero .back'], { opacity: 0, y: 12, duration: 1, delay: d + 0.6, ease: 'power3.out' });
+    // hero settles in: the image eases down from a slight zoom while the title rises
+    gsap.from('.p-hero .bg', { scale: 1.12, duration: 2, ease: 'power3.out', delay: d });
     gsap.to('.p-hero .bg', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.p-hero', start: 'top top', end: 'bottom top', scrub: true } });
   });
 

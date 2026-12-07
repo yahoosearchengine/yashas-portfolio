@@ -62,8 +62,8 @@
     const imgs = FRAMES.map(([k], i) => { const im = new Image(); im.decoding = 'async'; im.src = IMG(k, i > 0 && i < N - 1); return im; });
     // a 4x AI-upscaled crop around Aletheia's eye, so the dive stays crisp (tones matched to the drawing)
     const EYE = { x: 552, y: 226, w: 448, h: 320, k: 4 };
-    const eyeHD = new Image(); eyeHD.decoding = 'async'; eyeHD.src = 'assets/img/art/aletheia-eye.webp';
-    const need = Promise.all([...imgs, eyeHD].map((im) => im.decode().catch(() => {})));
+    const eyeHD = { naturalWidth: 0 };
+    const need = Promise.all(imgs.map((im) => im.decode().catch(() => {})));
     const timeout = new Promise((r) => setTimeout(r, 2500));
 
     // ---- canvas ----
@@ -176,38 +176,12 @@
 
     // 2. first frame rises in as slices, then the cuts speed up into hard cuts and ease off again
     let t = 0.55;
-    // opener: Aletheia, framed on the eye. It barely holds, then the camera dives into the
-    // pupil until the frame is black, and the rest of the work opens out of it. The zoom is a GPU transform,
-    // so the graphite stays sharp while it moves.
-    const hero0 = imgs[0], PUP = [0.5326, 0.3648];
-    hero0._fx = PUP[0]; hero0._fy = PUP[1];
-    const aimEye = () => { // where the pupil sits on the canvas, as a transform origin
-      if (!hero0.naturalWidth) return;
-      const sc = Math.max(W / hero0.naturalWidth, H / hero0.naturalHeight), sw = W / sc, sh = H / sc;
-      const sx = Math.min(Math.max(PUP[0] * hero0.naturalWidth - sw / 2, 0), hero0.naturalWidth - sw);
-      const sy = Math.min(Math.max(PUP[1] * hero0.naturalHeight - sh / 2, 0), hero0.naturalHeight - sh);
-      gsap.set(cv, { transformOrigin: `${((PUP[0] * hero0.naturalWidth - sx) / sw) * 100}% ${((PUP[1] * hero0.naturalHeight - sy) / sh) * 100}%` });
-    };
-    tl.call(aimEye, null, t);
+    // opener: Aletheia, framed on the eye, rises in like every other frame and cuts straight on
+    const hero0 = imgs[0]; hero0._fx = 0.5326; hero0._fy = 0.3648;
     cutTo(0, t, 0.55, 0.06);
-    let dirty = false; const req = () => { dirty = true; };
-    gsap.ticker.add(() => { if (dirty) { dirty = false; draw(); } });
-    hero0._dz = 1; hero0._dark = 0; hero0._blur = 0; let lastZ = 1.04, lastT = performance.now();
-    tl.fromTo(cv, { scale: 1 }, { scale: 1.04, duration: 0.55, ease: 'none' }, t)
-      // hand the zoom from CSS to the canvas without a jump: same scale, same fixed point (the pupil)
-      .call(() => { hero0._dz = 1.04; gsap.set(cv, { scale: 1 }); draw(); }, null, t + 0.55)
-      .to(hero0, { _dz: 60, duration: 0.6, ease: 'expo.in', onUpdate: () => {
-        // blur follows the speed of the zoom (how much it grew since the last frame)
-        const z = hero0._dz, now = performance.now(), dt = Math.max(0.008, (now - lastT) / 1000);
-        hero0._blur = Math.min(0.3, Math.max(0, Math.log(z / lastZ) / dt) * 0.024); lastZ = z; lastT = now; req(); } }, t + 0.55)
-      .to(hero0, { _dark: 1, duration: 0.22, ease: 'power1.in', onUpdate: req }, t + 0.93)
-      .call(() => { hero0._blur = 0; }, null, t + 1.15);
-    t += 1.15;
-    // the first piece opens out of the pupil
-    cutTo(1, t, 0.5, 0, false, true);
-    t += 0.55;
-    for (let k = 2; k < N - 1; k++) {
-      const u = (k - 2) / (N - 4);                              // 0..1 across the ramp
+    t += 0.75;
+    for (let k = 1; k < N - 1; k++) {
+      const u = (k - 1) / (N - 3);                              // 0..1 across the ramp
       const gap = 0.045 + 0.24 * Math.pow(1 - Math.sin(Math.PI * Math.min(1, u * 1.15)), 2.4);
       const dur = Math.min(0.32, gap * 0.9);
       const stag = Math.max(0, Math.min(1, (dur - 0.09) / 0.3)) * 0.1;
