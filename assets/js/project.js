@@ -34,7 +34,7 @@
         return `<figure class="block"><div class="b-grid">${b.imgs.map((k) => `<button class="media-reveal zoomable" type="button" data-src="${IMG(k)}" data-cap="${esc(b.caption)}" data-cursor="Zoom">${img(k, '', '(max-width:700px) 100vw, 50vw')}</button>`).join('')}</div><figcaption><span class="n">${n()}</span>${esc(b.caption)}</figcaption></figure>`;
       case 'time':
         return `<section class="block b-time" data-views='${esc(JSON.stringify(b.views))}'>
-          <div class="views" role="group" aria-label="Camera">${b.views.map((v, j) => `<button type="button" aria-pressed="${j === 0}" data-v="${j}">${esc(v.label)}</button>`).join('')}</div>
+          ${b.views.length > 1 ? `<div class="views" role="group" aria-label="Camera">${b.views.map((v, j) => `<button type="button" aria-pressed="${j === 0}" data-v="${j}">${esc(v.label)}</button>`).join('')}</div>` : ''}
           <div class="screen"><img class="night" alt=""><img class="dusk" alt=""><img class="day" alt=""></div>
           <div class="dial"><span class="hint">06:00</span><div class="track"><div class="ticks" aria-hidden="true">${'<i></i>'.repeat(18)}</div><div class="knob" data-time="12:00"></div><input type="range" min="6" max="23" step="0.05" value="12" aria-label="Time of day"></div><span class="hint">23:00</span></div>
           <p class="cap"><span class="n">${n()}</span>${esc(b.caption)}</p></section>`;

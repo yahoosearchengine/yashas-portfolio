@@ -8,7 +8,7 @@
   const FRAMES = [
     ['art/aletheia', 'Aletheia', '2024'],
     ['hill/hero', 'Journey Down a Hill', '2025'],
-    ['hurdman/night-close-v2', 'Hurdman North', '2026'],
+    ['hurdman/g-cluster-b', 'Hurdman North', '2026'],
     ['village/site-6', 'An Urban Village', '2026'],
     ['drawing/perspective', 'Drawing and Media', '2025'],
     ['art/strix', 'STRIX', '2025'],
@@ -16,12 +16,12 @@
     ['art/fortitude', 'Fortitude', '2023'],
     ['village/light-1', 'An Urban Village', '2026'],
     ['art/penumbra', 'Penumbra', '2024'],
-    ['hurdman/cluster-2-v2', 'Hurdman North', '2026'],
+    ['hurdman/g-cluster-a', 'Hurdman North', '2026'],
     ['planter/detail-2', 'Planter', '2025'],
     ['art/pyronova', 'Pyronova', '2025'],
     ['village/p3b-axo', 'An Urban Village', '2026'],
-    ['hurdman/dusk-close', 'Hurdman North', '2026'],
-    ['hurdman/day-aerial-v2', 'Hurdman North', '2026'],
+    ['hurdman/g-otrain-aerial', 'Hurdman North', '2026'],
+    ['hurdman/day-aerial-g', 'Hurdman North', '2026'],
   ];
   const N = FRAMES.length;
   const SLICES = 7;
