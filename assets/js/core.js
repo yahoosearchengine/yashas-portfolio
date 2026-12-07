@@ -11,6 +11,13 @@
 
   const POSTER = (p, small) => { const s = p.poster || 'assets/video/nuisance-poster.webp'; return small && p.poster ? s.replace('.webp', '-s.webp') : s; };
   window.Y = { $, $$, IMG, esc, RM, FINE, page, POSTER };
+  // safety net: if a small thumbnail is missing, quietly fall back to the full-size image
+  document.addEventListener('error', (e) => {
+    const im = e.target;
+    if (!(im instanceof HTMLImageElement) || im.dataset.fb) return;
+    const src = im.currentSrc || im.src;
+    if (/-s\.webp/.test(src)) { im.dataset.fb = 1; im.removeAttribute('srcset'); im.src = src.replace('-s.webp', '.webp'); }
+  }, true);
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   scrollTo(0, 0);
 
