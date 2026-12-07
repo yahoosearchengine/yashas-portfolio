@@ -164,19 +164,19 @@
     };
 
     // 1. crop marks fly in from the screen corners and register on the sheet
-    tl.fromTo($('.i-h', el), { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'expo.inOut' }, 0)
-      .fromTo($('.i-v', el), { scaleY: 0 }, { scaleY: 1, duration: 0.8, ease: 'expo.inOut' }, 0.05)
+    tl.fromTo($('.i-h', el), { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: 'expo.inOut' }, 0)
+      .fromTo($('.i-v', el), { scaleY: 0 }, { scaleY: 1, duration: 0.55, ease: 'expo.inOut' }, 0.03)
       .from(marks, {
         x: (i) => (i % 2 ? 1 : -1) * innerWidth * 0.5, y: (i) => (i < 2 ? -1 : 1) * innerHeight * 0.5,
-        duration: 0.9, ease: 'expo.inOut', stagger: 0.03,
-      }, 0.1)
-      .to($$('.i-cross', el), { opacity: 0, duration: 0.4 }, 0.85)
-      .fromTo([$('.i-top', el), $('.i-bot', el)], { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.6)
-      .fromTo([...chL, ...chR], { yPercent: 115 }, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.035 }, 0.75);
+        duration: 0.6, ease: 'expo.inOut', stagger: 0.02,
+      }, 0.05)
+      .to($$('.i-cross', el), { opacity: 0, duration: 0.3 }, 0.55)
+      .fromTo([$('.i-top', el), $('.i-bot', el)], { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.35)
+      .fromTo([...chL, ...chR], { yPercent: 115 }, { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.03 }, 0.45);
 
     // 2. first frame rises in as slices, then the cuts speed up into hard cuts and ease off again
-    let t = 0.95;
-    // opener: Aletheia, framed on the eye. It holds with a slow push-in, then the camera dives into the
+    let t = 0.55;
+    // opener: Aletheia, framed on the eye. It barely holds, then the camera dives into the
     // pupil until the frame is black, and the rest of the work opens out of it. The zoom is a GPU transform,
     // so the graphite stays sharp while it moves.
     const hero0 = imgs[0], PUP = [0.5326, 0.3648];
@@ -189,50 +189,50 @@
       gsap.set(cv, { transformOrigin: `${((PUP[0] * hero0.naturalWidth - sx) / sw) * 100}% ${((PUP[1] * hero0.naturalHeight - sy) / sh) * 100}%` });
     };
     tl.call(aimEye, null, t);
-    cutTo(0, t, 1.1, 0.1);
+    cutTo(0, t, 0.55, 0.06);
     let dirty = false; const req = () => { dirty = true; };
     gsap.ticker.add(() => { if (dirty) { dirty = false; draw(); } });
-    hero0._dz = 1; hero0._dark = 0; hero0._blur = 0; let lastZ = 1.06, lastT = performance.now();
-    tl.fromTo(cv, { scale: 1 }, { scale: 1.06, duration: 2.0, ease: 'sine.inOut' }, t + 0.2)
+    hero0._dz = 1; hero0._dark = 0; hero0._blur = 0; let lastZ = 1.04, lastT = performance.now();
+    tl.fromTo(cv, { scale: 1 }, { scale: 1.04, duration: 0.55, ease: 'none' }, t)
       // hand the zoom from CSS to the canvas without a jump: same scale, same fixed point (the pupil)
-      .call(() => { hero0._dz = 1.06; gsap.set(cv, { scale: 1 }); draw(); }, null, t + 2.2)
-      .to(hero0, { _dz: 60, duration: 0.8, ease: 'expo.in', onUpdate: () => {
+      .call(() => { hero0._dz = 1.04; gsap.set(cv, { scale: 1 }); draw(); }, null, t + 0.55)
+      .to(hero0, { _dz: 60, duration: 0.6, ease: 'expo.in', onUpdate: () => {
         // blur follows the speed of the zoom (how much it grew since the last frame)
         const z = hero0._dz, now = performance.now(), dt = Math.max(0.008, (now - lastT) / 1000);
-        hero0._blur = Math.min(0.3, Math.max(0, Math.log(z / lastZ) / dt) * 0.024); lastZ = z; lastT = now; req(); } }, t + 2.2)
-      .to(hero0, { _dark: 1, duration: 0.3, ease: 'power1.in', onUpdate: req }, t + 2.7)
-      .call(() => { hero0._blur = 0; }, null, t + 3.0);
-    t += 3.0;
+        hero0._blur = Math.min(0.3, Math.max(0, Math.log(z / lastZ) / dt) * 0.024); lastZ = z; lastT = now; req(); } }, t + 0.55)
+      .to(hero0, { _dark: 1, duration: 0.22, ease: 'power1.in', onUpdate: req }, t + 0.93)
+      .call(() => { hero0._blur = 0; }, null, t + 1.15);
+    t += 1.15;
     // the first piece opens out of the pupil
-    cutTo(1, t, 0.75, 0, false, true);
-    t += 0.95;
+    cutTo(1, t, 0.5, 0, false, true);
+    t += 0.55;
     for (let k = 2; k < N - 1; k++) {
       const u = (k - 2) / (N - 4);                              // 0..1 across the ramp
-      const gap = 0.06 + 0.42 * Math.pow(1 - Math.sin(Math.PI * Math.min(1, u * 1.15)), 2.4);
-      const dur = Math.min(0.55, gap * 0.9);
+      const gap = 0.045 + 0.24 * Math.pow(1 - Math.sin(Math.PI * Math.min(1, u * 1.15)), 2.4);
+      const dur = Math.min(0.32, gap * 0.9);
       const stag = Math.max(0, Math.min(1, (dur - 0.09) / 0.3)) * 0.1;
       cutTo(k, t, dur, stag);
       t += gap;
     }
     // 3. landing: Hurdman North closes in from both directions
-    t += 0.05;
-        cutTo(N - 1, t, 1.3, 0.08, true);
-    t += 1.3;
+    t += 0.03;
+    cutTo(N - 1, t, 0.9, 0.07, true);
+    t += 0.9;
 
     // 4. open to full bleed; the marks ride out to the screen corners, the name lifts away
-    tl.add('open', t + 0.2)
+    tl.add('open', t + 0.08)
       .to(win, {
-        width: '100vw', height: '100vh', duration: 1.25, ease: 'expo.inOut',
+        width: '100vw', height: '100vh', duration: 0.95, ease: 'expo.inOut',
         onUpdate: () => { fit(); draw(); },
       }, 'open')
-      .to(marks, { opacity: 0, duration: 0.5 }, 'open+=0.6')
+      .to(marks, { opacity: 0, duration: 0.4 }, 'open+=0.45')
       .to($('.i-prog', el), { opacity: 0, duration: 0.3 }, 'open')
       .to(chL, { yPercent: -115, duration: 0.7, ease: 'expo.in', stagger: { each: 0.03, from: 'end' } }, 'open')
       .to(chR, { yPercent: -115, duration: 0.7, ease: 'expo.in', stagger: 0.03 }, 'open')
       .to([$('.i-top', el), $('.i-bot', el)], { opacity: 0, duration: 0.4 }, 'open')
-      .to(el, { backgroundColor: 'rgba(14,15,16,0)', duration: 0.6 }, 'open+=0.6')
-      .call(() => { try { sessionStorage.setItem('seen', '1'); } catch (e) {} done && done(0.1); }, null, 'open+=0.95')
-      .to(el, { opacity: 0, duration: 0.45, ease: 'power1.out', onComplete: () => el.remove() }, 'open+=1.15');
+      .to(el, { backgroundColor: 'rgba(14,15,16,0)', duration: 0.5 }, 'open+=0.45')
+      .call(() => { try { sessionStorage.setItem('seen', '1'); } catch (e) {} done && done(0.1); }, null, 'open+=0.75')
+      .to(el, { opacity: 0, duration: 0.45, ease: 'power1.out', onComplete: () => el.remove() }, 'open+=0.9');
 
     fit(); draw();
     addEventListener('resize', () => { fit(); draw(); });
