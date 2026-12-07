@@ -152,34 +152,38 @@
   // pairs open outward from the gutter, grids ripple in, each with a short stagger
   $$('.b-pair').forEach((g) => $$('.media-reveal', g).forEach((m, j) => { m.dataset.dir = j ? 'right' : 'left'; m.dataset.delay = j * 0.12; }));
   $$('.b-grid').forEach((g) => $$('.media-reveal', g).forEach((m, j) => { m.dataset.dir = j % 2 ? 'up' : 'down'; m.dataset.delay = j * 0.09; }));
-  Y.reveals();
+  Y.reveals(document, { scrub: true });
   if (!RM) {
-    const once = (targets, vars, start = 'top 90%') => ScrollTrigger.batch(targets, {
-      start, once: true, onEnter: (els) => gsap.fromTo(els, vars.from, { ...vars.to, stagger: vars.stagger || 0.08, overwrite: true }),
-    });
-    // title block: each row drops in, its hairline draws across
-    gsap.from('.titleblock > div', { opacity: 0, y: 16, duration: 0.9, ease: 'power3.out', stagger: 0.06, scrollTrigger: { trigger: '.titleblock', start: 'top 92%', once: true } });
+    // every piece is tied to the scroll (scrub): it moves forward as you scroll down and rewinds as you scroll up.
+    // Only transform, opacity and clip are animated, and the scrub is smoothed, so the page stays fluid.
+    const sc = (trigger, start = 'top 95%', end = 'top 60%') => ({ trigger, start, end, scrub: 0.6 });
+    // title block: rows drop in one after another
+    gsap.fromTo('.titleblock > div', { opacity: 0, y: 24 }, { opacity: 1, y: 0, stagger: 0.12, ease: 'power2.out', scrollTrigger: sc('.titleblock', 'top 98%', 'top 70%') });
     // intro and text blocks: paragraphs lift in
-    once('.p-intro .tools, .p-intro .body p, .b-text p', { from: { opacity: 0, y: 28 }, to: { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, stagger: 0.12 });
-    // captions: the figure number slides in first, then the text
+    $$('.p-intro .tools, .p-intro .body p, .b-text p').forEach((el) =>
+      gsap.fromTo(el, { opacity: 0, y: 40 }, { opacity: 1, y: 0, ease: 'power2.out', scrollTrigger: sc(el, 'top 96%', 'top 68%') }));
+    // captions: the figure number slides in, then the text
     $$('.blocks figcaption, .blocks .cap').forEach((c) => {
       const num = c.querySelector('.n');
-      const tl = gsap.timeline({ scrollTrigger: { trigger: c, start: 'top 95%', once: true } });
-      if (num) tl.from(num, { xPercent: -40, opacity: 0, duration: 0.7, ease: 'power3.out' });
-      tl.from(c, { opacity: 0, y: 10, duration: 0.8, ease: 'power3.out' }, num ? 0.1 : 0);
+      const tl = gsap.timeline({ scrollTrigger: sc(c, 'top 99%', 'top 82%') });
+      if (num) tl.fromTo(num, { xPercent: -60, opacity: 0 }, { xPercent: 0, opacity: 1, ease: 'power2.out' });
+      tl.fromTo(c, { opacity: 0, y: 14 }, { opacity: 1, y: 0, ease: 'power2.out' }, num ? 0.15 : 0);
     });
-    // full-width images drift slightly against the scroll (a handful of transforms, compositor only)
+    // full-width images drift against the scroll
     $$('.b-full .media-reveal img').forEach((im) => {
       gsap.set(im, { willChange: 'transform' });
-      gsap.fromTo(im, { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: im.closest('.b-full'), start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+      gsap.fromTo(im, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: im.closest('.b-full'), start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
     });
-    // boards slide in from the right as a set
-    $$('.b-boards .rail > *').length && gsap.from('.b-boards .rail > *', { x: 120, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: '.b-boards', start: 'top 85%', once: true } });
+    // pairs: the two images drift apart slightly as they pass
+    $$('.b-pair').forEach((g) => { const [l, r] = $$('.media-reveal', g);
+      if (l && r) gsap.fromTo([l, r], { y: (j) => (j ? 60 : 0) }, { y: (j) => (j ? -30 : 0), ease: 'none', scrollTrigger: { trigger: g, start: 'top bottom', end: 'bottom top', scrub: 0.6 } }); });
+    // boards slide in from the right with the scroll
+    if ($$('.b-boards .rail > *').length) gsap.fromTo('.b-boards .rail > *', { x: 200, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.1, ease: 'power2.out', scrollTrigger: sc('.b-boards', 'top 95%', 'top 45%') });
     // time viewer and compare slider rise into place
-    once('.b-time, .b-compare', { from: { opacity: 0, y: 40, scale: 0.985 }, to: { opacity: 1, y: 0, scale: 1, duration: 1.2, ease: 'power3.out' } }, 'top 92%');
-    // next project: the card's image eases in under the title
+    $$('.b-time, .b-compare').forEach((el) => gsap.fromTo(el, { opacity: 0, y: 70, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, ease: 'power2.out', scrollTrigger: sc(el, 'top 100%', 'top 55%') }));
+    // next project: its image eases in under the title
     const nx = $('.next');
-    if (nx) gsap.from($('img', nx), { scale: 1.12, opacity: 0, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: nx, start: 'top 85%', once: true } });
+    if (nx) gsap.fromTo($('img', nx), { scale: 1.2, opacity: 0 }, { scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: sc(nx, 'top 100%', 'top 45%') });
   }
 
   /* full films stream in full HD over HLS: natively in Safari, through hls.js elsewhere, MP4 as the fallback */
@@ -219,8 +223,9 @@
     if (RM) return;
     gsap.from(lines, { yPercent: 105, duration: 1.25, ease: 'power4.out', stagger: 0.08, delay: d + 0.2 });
     gsap.from(['.p-hero .short', '.p-hero .back'], { opacity: 0, y: 12, duration: 1, delay: d + 0.6, ease: 'power3.out' });
-    // hero settles in: the image eases down from a slight zoom while the title rises
+    // hero: the image eases in on load, then pulls back gently as you scroll away
     gsap.from('.p-hero .bg', { scale: 1.12, duration: 2, ease: 'power3.out', delay: d });
+    gsap.to('.p-hero .bg img, .p-hero .bg video', { scale: 1.08, ease: 'none', scrollTrigger: { trigger: '.p-hero', start: 'top top', end: 'bottom top', scrub: 0.6 } });
     gsap.to('.p-hero .bg', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.p-hero', start: 'top top', end: 'bottom top', scrub: true } });
   });
 

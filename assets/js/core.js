@@ -311,7 +311,7 @@
   };
 
   /* ---------- image reveals (plotter wipe) ---------- */
-  Y.reveals = (root = document) => {
+  Y.reveals = (root = document, opts = {}) => {
     $$('.media-reveal', root).forEach((m) => {
       if (m.dataset.rv) return; m.dataset.rv = 1;
       const img = m.querySelector('img, video');
@@ -319,6 +319,14 @@
       // direction and delay can be set per image (pairs open outward, grids ripple in)
       const from = { up: 'inset(100% 0 0 0)', down: 'inset(0 0 100% 0)', left: 'inset(0 100% 0 0)', right: 'inset(0 0 0 100%)' }[m.dataset.dir || 'down'];
       gsap.set(m, { clipPath: from });
+      if (opts.scrub) {
+        // tied to the scroll: the image opens as it travels up the screen and closes again on the way back
+        const lag = +(m.dataset.delay || 0) * 60; // stagger expressed as scroll distance
+        gsap.timeline({ scrollTrigger: { trigger: m, start: `top+=${lag} 96%`, end: `top+=${lag} 52%`, scrub: 0.6 } })
+          .to(m, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out', duration: 1 })
+          .fromTo(img, { scale: 1.2 }, { scale: 1, ease: 'power2.out', duration: 1 }, 0);
+        return;
+      }
       gsap.timeline({ scrollTrigger: { trigger: m, start: 'top 88%', once: true }, delay: +(m.dataset.delay || 0) })
         .to(m, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power4.inOut' })
         .from(img, { scale: 1.18, duration: 1.6, ease: 'power3.out', clearProps: m.closest('.b-full') ? '' : 'transform' }, 0);
