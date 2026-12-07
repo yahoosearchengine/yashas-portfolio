@@ -20,7 +20,7 @@
     ['planter/detail-2', 'Planter', '2025'],
     ['art/pyronova', 'Pyronova', '2025'],
     ['village/p3b-axo', 'An Urban Village', '2026'],
-    ['hurdman/g-otrain-aerial', 'Hurdman North', '2026'],
+    ['hurdman/g-wide', 'Hurdman North', '2026'],
     ['hurdman/day-aerial-g', 'Hurdman North', '2026'],
   ];
   const N = FRAMES.length;
