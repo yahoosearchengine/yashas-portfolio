@@ -121,7 +121,8 @@
     const fx = { reveal: 1.5, hs: 1 };
 
     const resize = () => {
-      const d = Math.min(devicePixelRatio || 1, 1.5, 1400 / Math.max(1, canvas.clientWidth)); // upscaled renders are 2560 px wide: draw sharp, but cap the cost
+      // draw at the screen's real resolution, up to the renders' own 3840 px, so the graded detail stays sharp
+      const d = Math.min(devicePixelRatio || 1, 2, 3840 / Math.max(1, canvas.clientWidth));
       canvas.width = Math.round(canvas.clientWidth * d); canvas.height = Math.round(canvas.clientHeight * d);
       gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(U('uRes'), canvas.width, canvas.height);
     };
