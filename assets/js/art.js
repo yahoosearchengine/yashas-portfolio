@@ -171,8 +171,7 @@
     lightsBtn.textContent = off ? 'Lights on' : 'Lights off';
   };
   lightsBtn.addEventListener('click', () => setLights(!body.classList.contains('lights-off')));
-  // the gallery opens in the dark; the spotlight needs a pointer, so touch screens start with the lights on
-  if (Y.FINE) setLights(true);
+  // the gallery opens with the lights on; the Lights off button switches to the dark spotlight mode
 
   /* =========================================================
      detail: the piece flies from where it hung
